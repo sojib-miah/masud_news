@@ -11,11 +11,6 @@ use Inertia\Inertia;
 
 class ReporterController extends Controller
 {
-    public function idCard()
-    {
-        return Inertia::render('FrontEnd/Dashboard/Reporter/IdCard');
-    }
-
     public function news()
     {
         $subcategories = SubCategory::all();

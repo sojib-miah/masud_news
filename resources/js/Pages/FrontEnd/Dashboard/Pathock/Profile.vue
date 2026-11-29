@@ -552,7 +552,9 @@ const pourashavaWardOptions = computed(() =>
                             </h3>
 
                             <div class="field-grid">
-                                <div class="field">
+                                <div
+                                    class="field pointer-events-none opacity-70"
+                                >
                                     <label class="field-label">বিভাগ</label>
                                     <SelectInput
                                         v-model="form.division_id"
@@ -561,7 +563,10 @@ const pourashavaWardOptions = computed(() =>
                                         :error="form.errors.division_id"
                                     />
                                 </div>
-                                <div class="field" v-if="form.division_id">
+                                <div
+                                    class="field pointer-events-none opacity-70"
+                                    v-if="form.division_id"
+                                >
                                     <label class="field-label">জেলা</label>
                                     <SelectInput
                                         v-model="form.district_id"
@@ -596,7 +601,9 @@ const pourashavaWardOptions = computed(() =>
                                     জেলা ভিত্তিক ঠিকানা
                                 </p>
                                 <div class="field-grid">
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >উপজেলা</label
                                         >
@@ -611,7 +618,9 @@ const pourashavaWardOptions = computed(() =>
                                             :error="form.errors.upazilla_id"
                                         />
                                     </div>
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >ইউনিয়ন</label
                                         >
@@ -643,7 +652,9 @@ const pourashavaWardOptions = computed(() =>
                                     সিটি কর্পোরেশন ভিত্তিক ঠিকানা
                                 </p>
                                 <div class="field-grid">
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >সিটি কর্পোরেশন</label
                                         >
@@ -660,7 +671,9 @@ const pourashavaWardOptions = computed(() =>
                                             "
                                         />
                                     </div>
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >ওয়ার্ড</label
                                         >
@@ -692,7 +705,9 @@ const pourashavaWardOptions = computed(() =>
                                     পৌরসভা ভিত্তিক ঠিকানা
                                 </p>
                                 <div class="field-grid">
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >পৌরসভা</label
                                         >
@@ -707,7 +722,9 @@ const pourashavaWardOptions = computed(() =>
                                             :error="form.errors.pourashava_id"
                                         />
                                     </div>
-                                    <div class="field">
+                                    <div
+                                        class="field pointer-events-none opacity-70"
+                                    >
                                         <label class="field-label"
                                             >ওয়ার্ড</label
                                         >

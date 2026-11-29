@@ -1,7 +1,9 @@
 <script setup>
-import { Head } from "@inertiajs/vue3";
+import { Head, usePage } from "@inertiajs/vue3";
 import Layout from "@/Components/FrontEnd/Reporter/Layout.vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+
+const page = usePage();
 
 const props = defineProps({
     footer: {
@@ -22,6 +24,48 @@ const today = ref(
 function printForm() {
     window.print();
 }
+
+const profile = computed(() => page.props.auth?.reporterProfile ?? null);
+
+const locationChain = computed(() => {
+    const p = profile.value;
+    if (!p) return [];
+
+    const parts = [];
+
+    if (p.division_data?.bn_name || p.division_data?.name)
+        parts.push(p.division_data.bn_name || p.division_data.name);
+
+    if (p.district_data?.bn_name || p.district_data?.name)
+        parts.push(p.district_data.bn_name || p.district_data.name);
+
+    if (p.city_corporation_data?.bn_name || p.city_corporation_data?.name) {
+        parts.push(
+            p.city_corporation_data.bn_name || p.city_corporation_data.name,
+        );
+        if (p.ward_data?.bn_name || p.ward_data?.name)
+            parts.push(p.ward_data.bn_name || p.ward_data.name);
+    }
+
+    if (!p.city_corporation_data) {
+        if (p.upazila_data?.bn_name || p.upazila_data?.name)
+            parts.push(p.upazila_data.bn_name || p.upazila_data.name);
+        if (p.union_data?.bn_name || p.union_data?.name)
+            parts.push(p.union_data.bn_name || p.union_data.name);
+    }
+
+    if (p.pourashava_data?.bn_name || p.pourashava_data?.name)
+        parts.push(p.pourashava_data.bn_name || p.pourashava_data.name);
+
+    if (p.pourashava_ward_data?.bn_name || p.pourashava_ward_data?.name)
+        parts.push(
+            p.pourashava_ward_data.bn_name || p.pourashava_ward_data.name,
+        );
+
+    if (p.village) parts.push(p.village);
+
+    return parts;
+});
 </script>
 
 <template>
@@ -142,11 +186,14 @@ function printForm() {
                                     $page.props.auth?.reporterProfile
                                         ?.mother_name ?? ""
                                 }}</strong>
-                                স্থায়ী ঠিকানা-
-                                <strong class="text-slate-900">{{
-                                    $page.props.auth?.reporterProfile
-                                        ?.address ?? ""
-                                }}</strong>
+                                ঠিকানা-
+                                <strong class="text-slate-900">
+                                    {{
+                                        locationChain.length
+                                            ? locationChain.join(", ")
+                                            : "—"
+                                    }}
+                                </strong>
                                 জাতীয় পরিচয়পত্র/জন্ম নিবন্ধন নং-
                                 <strong class="text-slate-900">{{
                                     $page.props.auth?.reporterProfile

@@ -302,7 +302,7 @@ const leaveImpersonation = () => {
         <div class="flex-1 flex flex-col min-w-0 transition-all duration-300">
             <!-- Top Header -->
             <header
-                class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30"
+                class="print:hidden h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30"
             >
                 <div class="flex items-center gap-4">
                     <!-- Mobile Menu Toggle -->

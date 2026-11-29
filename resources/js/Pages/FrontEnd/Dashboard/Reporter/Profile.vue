@@ -620,7 +620,7 @@ function submit() {
 
                         <!-- STEP 1 & 2: DIVISION & DISTRICT (Side by Side) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
+                            <div class="pointer-events-none opacity-70">
                                 <label
                                     class="block text-sm font-semibold text-slate-700 mb-1"
                                 >
@@ -631,10 +631,14 @@ function submit() {
                                     :options="divisionOptions"
                                     placeholder="— বিভাগ —"
                                     :error="form.errors.division"
+                                    disabled
                                 />
                             </div>
 
-                            <div v-if="form.division">
+                            <div
+                                v-if="form.division"
+                                class="pointer-events-none opacity-70"
+                            >
                                 <label
                                     class="block text-sm font-semibold text-slate-700 mb-1"
                                 >
@@ -682,7 +686,7 @@ function submit() {
                                 <div
                                     class="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                 >
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >উপজেলা</label
@@ -698,7 +702,7 @@ function submit() {
                                             :error="form.errors.upazila"
                                         />
                                     </div>
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >ইউনিয়ন</label
@@ -731,7 +735,7 @@ function submit() {
                                 <div
                                     class="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                 >
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >সিটি কর্পোরেশন</label
@@ -749,7 +753,7 @@ function submit() {
                                             "
                                         />
                                     </div>
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >ওয়ার্ড</label
@@ -784,7 +788,7 @@ function submit() {
                                 <div
                                     class="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                 >
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >পৌরসভা</label
@@ -800,7 +804,7 @@ function submit() {
                                             :error="form.errors.pourashava"
                                         />
                                     </div>
-                                    <div>
+                                    <div class="pointer-events-none opacity-70">
                                         <label
                                             class="block text-xs font-semibold text-slate-700 mb-1"
                                             >ওয়ার্ড</label

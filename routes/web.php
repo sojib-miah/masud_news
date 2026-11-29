@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\AdminNewsController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\FrontEnd\IdCardController;
 use App\Http\Controllers\FrontEnd\TermesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MotamotController;
@@ -106,7 +107,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/pending/News', [NewsController::class, 'pendingNews'])->name('pending.news');
         Route::get('/schedule/News', [NewsController::class, 'scheduleNews'])->name('schedule.news');
         Route::get('/draft/News', [NewsController::class, 'draftNews'])->name('draft.news');
-        Route::get('/idcard', [ReporterController::class, 'idCard'])->name('id.card');
+        Route::get('/reporter/idcard', [IdCardController::class, 'idCard'])->name('id.card');
+        Route::post('/reporter/verify-pin', [IdCardController::class, 'verifyPin'])->name('reporter.verifyPin');
         Route::get('/reporter/applicationform', [UserController::class, 'applicationForm'])->name('reporter.application');
         Route::get('/draftnews', [ReporterController::class, 'news'])->name('news');
         Route::resource('reporter/news', NewsController::class);

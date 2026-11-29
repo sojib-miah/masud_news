@@ -81,4 +81,48 @@ class ReporterProfile extends Model
     {
         return $this->belongsTo(ReporterArea::class, 'reporter_area', 'id');
     }
+
+    /**
+     * Return a collection of ReporterType models from the
+     * comma-separated `reporter_types` column.
+     */
+    public function getReporterTypeModelsAttribute()
+    {
+        $ids = $this->getReporterTypesArrayAttribute();
+
+        if (empty($ids)) {
+            return collect();
+        }
+
+        return ReporterType::whereIn('id', $ids)->get();
+    }
+
+    /**
+     * Primary type name (first ID only).
+     * e.g. "17"  →  "সাংবাদিক"
+     */
+    public function getReporterTypeNameAttribute(): string
+    {
+        return $this->reporter_type_models->first()?->name ?? '';
+    }
+
+    /**
+     * All type names joined with a comma.
+     * e.g. "17,18"  →  "সাংবাদিক, ফটো সাংবাদিক"
+     */
+    public function getReporterTypeNamesAttribute(): string
+    {
+        return $this->reporter_type_models->pluck('name')->filter()->implode(', ');
+    }
+
+    /**
+     * Array of {id, name} pairs — useful for Vue loops.
+     */
+    public function getReporterTypesListAttribute(): array
+    {
+        return $this->reporter_type_models
+            ->map(fn($t) => ['id' => $t->id, 'name' => $t->name])
+            ->values()
+            ->all();
+    }
 }

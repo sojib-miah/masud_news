@@ -60,7 +60,16 @@ class HandleInertiaRequests extends Middleware
                 'avatar' => $request->user()
                     ? Avatar::create($request->user()->name)->toBase64()
                     : null,
-                'reporterProfile' => $request->user()?->reporterProfile,
+                'reporterProfile' => $request->user()?->reporterProfile?->load([
+                    'divisionData',
+                    'districtData',
+                    'upazilaData',
+                    'unionData',
+                    'cityCorporationData',
+                    'wardData',
+                    'pourashavaData',
+                    'pourashavaWardData',
+                ]),
             ],
 
             // ----------------------------
