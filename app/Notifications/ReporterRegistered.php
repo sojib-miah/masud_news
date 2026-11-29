@@ -32,7 +32,7 @@ class ReporterRegistered extends Notification implements ShouldQueue
             'reporter_id' => $this->reporter->id,
             'reporter_name' => $this->reporter->name,
             'reporter_phone' => $this->reporter->phone,
-            'url' => route('reporter.pending'),
+            'url' => route('admin.reporter'),
             'icon' => 'fa-user-plus',
         ];
     }
@@ -40,10 +40,5 @@ class ReporterRegistered extends Notification implements ShouldQueue
     public function toBroadcast(object $notifiable): BroadcastMessage
     {
         return new BroadcastMessage($this->toArray($notifiable));
-    }
-
-    public function broadcastType(): string
-    {
-        return 'NewNotification';
     }
 }

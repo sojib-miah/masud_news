@@ -369,7 +369,6 @@ function setField(field, value) {
                                         class="fa-solid fa-camera text-blue-600 mr-1"
                                     ></i>
                                     Image Note
-                                    <span class="text-red-500">*</span>
                                 </label>
                                 <TextInput
                                     v-model="form.imagenote"
@@ -580,7 +579,7 @@ function setField(field, value) {
                                     <i
                                         class="fa-solid fa-location-dot text-rose-600 mr-1"
                                     ></i>
-                                    Division <span class="text-red-500">*</span>
+                                    Division
                                 </label>
                                 <select
                                     v-model="form.division_name"

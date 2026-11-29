@@ -460,7 +460,6 @@ const submit = () => {
                                         class="block text-sm font-semibold text-slate-700 mb-1"
                                     >
                                         Image Note
-                                        <span class="text-red-500">*</span>
                                     </label>
                                     <TextInput
                                         v-model="form.imagenote"

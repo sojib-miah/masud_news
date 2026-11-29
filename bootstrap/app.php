@@ -17,17 +17,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
-        channels: __DIR__ . '/../routes/channels.php',
+        // channels: __DIR__ . '/../routes/channels.php',
         health: '/up',
 
         // Register separate route files
         then: function (): void {
-            Route::middleware('web')
-                ->group(base_path('routes/admin.php'));
-
-            Route::middleware('web')
-                ->group(base_path('routes/user.php'));
+            Route::middleware('web')->group(base_path('routes/admin.php'));
+            Route::middleware('web')->group(base_path('routes/user.php'));
         },
+    )
+    ->withBroadcasting(
+        base_path('routes/channels.php'),
+        ['middleware' => ['web', 'auth:web']],
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
@@ -60,8 +61,4 @@ return Application::configure(basePath: dirname(__DIR__))
             return $response;
         });
     })
-    ->withProviders([
-        App\Providers\AppServiceProvider::class,
-        App\Providers\BroadcastServiceProvider::class,
-    ])
     ->create();

@@ -140,9 +140,11 @@ class HandleInertiaRequests extends Middleware
             'session' => [
                 'impersonator_id' => $request->session()->get('impersonator_id'),
             ],
-            'unreadCount' => fn() => $request->user()
-                ? $request->user()->unreadNotifications()->count()
-                : 0,
+            'unreadCount' => function () use ($request) {
+                return $request->user()
+                    ? $request->user()->unreadNotifications()->count()
+                    : 0;
+            },
         ]);
     }
 }

@@ -34,7 +34,7 @@ class NewsController extends Controller
             'featured' => 'nullable|in:yes,no',
             'breaking' => 'nullable|in:yes,no',
             'division_name' => 'required|string',
-            'imagenote' => 'required|string|max:255',
+            'imagenote' => 'nullable|string|max:255',
             'schedule' => 'nullable|date',
         ]);
 
@@ -112,7 +112,7 @@ class NewsController extends Controller
             'featured' => 'nullable|in:yes,no',
             'breaking' => 'nullable|in:yes,no',
             'division_name' => 'required|string',
-            'imagenote' => 'required|string|max:255',
+            'imagenote' => 'nullable|string|max:255',
             'schedule' => 'nullable|date',
         ]);
 

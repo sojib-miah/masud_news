@@ -9,7 +9,7 @@ class BroadcastServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Broadcast::routes(['middleware' => ['auth']]);   // auth-less হলে ['web']
-        require base_path('routes/channels.php');
+        // Broadcast::routes(['middleware' => ['auth']]);   // auth-less হলে ['web']
+        // require base_path('routes/channels.php');
     }
 }

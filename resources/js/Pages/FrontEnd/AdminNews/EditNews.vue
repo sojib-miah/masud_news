@@ -167,7 +167,7 @@ const submit = () => {
 
 // Toggle helper
 function setField(field, value) {
-    form[field] = Number(value);
+    form[field] = value;
 }
 </script>
 
@@ -506,7 +506,6 @@ function setField(field, value) {
                                         class="fa-solid fa-camera text-blue-600 mr-1"
                                     ></i>
                                     Image Note
-                                    <span class="text-red-500">*</span>
                                 </label>
                                 <TextInput
                                     v-model="form.imagenote"
@@ -779,7 +778,7 @@ function setField(field, value) {
                                 <div class="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
-                                        @click="setField('featured', 1)"
+                                        @click="setField('featured', 'yes')"
                                         class="rounded-lg py-2 text-xs font-bold transition"
                                         :class="
                                             form.featured === 'yes'
@@ -792,7 +791,7 @@ function setField(field, value) {
                                     </button>
                                     <button
                                         type="button"
-                                        @click="setField('featured', 0)"
+                                        @click="setField('featured', 'no')"
                                         class="rounded-lg py-2 text-xs font-bold transition"
                                         :class="
                                             form.featured === 'no'
@@ -819,7 +818,7 @@ function setField(field, value) {
                                 <div class="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
-                                        @click="setField('breaking', 1)"
+                                        @click="setField('breaking', 'yes')"
                                         class="rounded-lg py-2 text-xs font-bold transition"
                                         :class="
                                             form.breaking === 'yes'
@@ -832,7 +831,7 @@ function setField(field, value) {
                                     </button>
                                     <button
                                         type="button"
-                                        @click="setField('breaking', 0)"
+                                        @click="setField('breaking', 'no')"
                                         class="rounded-lg py-2 text-xs font-bold transition"
                                         :class="
                                             form.breaking === 'no'

@@ -123,8 +123,8 @@ class AdminNewsController extends Controller
             'featured' => 'nullable|in:yes,no',
             'breaking' => 'nullable|in:yes,no',
             'status' => 'required|in:0,1',
-            'division_name' => 'required|string|max:255',
-            'imagenote' => 'required|string|max:255',
+            'division_name' => 'nullable|string|max:255',
+            'imagenote' => 'nullable|string|max:255',
             'schedule' => 'nullable|date',
             'expire' => 'nullable|date|after_or_equal:schedule',
         ]);
@@ -201,8 +201,8 @@ class AdminNewsController extends Controller
             'featured' => 'nullable|in:yes,no',
             'breaking' => 'nullable|in:yes,no',
             'status' => 'required|in:0,1',
-            'division_name' => 'required|string|max:255',
-            'imagenote' => 'required|string|max:255',
+            'division_name' => 'nullable|string|max:255',
+            'imagenote' => 'nullable|string|max:255',
             'schedule' => 'nullable|date',
             'expire' => 'nullable|date|after_or_equal:schedule',
         ]);

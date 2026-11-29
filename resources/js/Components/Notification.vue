@@ -1,57 +1,81 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted, onBeforeUnmount, watch } from "vue";
 import { usePage, router } from "@inertiajs/vue3";
 import { route } from "ziggy-js";
 
 const page = usePage();
-const count = ref(0);
+const count = ref(Number(page.props.unreadCount ?? 0));
 const userId = page.props.auth?.user?.id;
+const channelName = userId ? `App.Models.User.${userId}` : null;
 let channel = null;
 
+// Sync unread count from Laravel
+watch(
+    () => page.props.unreadCount,
+    (value) => {
+        count.value = Number(value ?? 0);
+    },
+);
+
 onMounted(() => {
-    if (!userId) return;
-
-    // initial unread count (page props থেকে optional)
-    count.value = page.props.unreadCount ?? 0;
-
-    channel = window.Echo.private(`notifications.${userId}`).listen(
-        "NewNotification",
-        (e) => {
-            count.value += 1;
-            // optional: browser notification
-            if (Notification.permission === "granted") {
-                new Notification(e.title ?? "নতুন নোটিফিকেশন", {
-                    body: e.message ?? "",
-                    icon: "/favicon.ico",
-                });
+    if (!userId || !window.Echo) {
+        return;
+    }
+    const pusher = window.Echo.connector.pusher;
+    // pusher.connection.bind("state_change", (states) => {
+    //     console.log("Pusher:", states.previous, "=>", states.current);
+    // });
+    channel = window.Echo.private(channelName);
+    channel
+        // .subscribed(() => {
+        //     console.log("PRIVATE CHANNEL SUBSCRIBED:", channelName);
+        // })
+        .error((error) => {
+            console.error("CHANNEL ERROR:", error);
+        })
+        .notification((notification) => {
+            count.value++;
+            // Desktop notification
+            if (
+                "Notification" in window &&
+                window.Notification.permission === "granted"
+            ) {
+                new window.Notification(
+                    notification.title ?? "নতুন নোটিফিকেশন",
+                    {
+                        body: notification.message ?? "",
+                        icon: "/favicon.ico",
+                    },
+                );
             }
-        },
-    );
+        });
 });
 
 onBeforeUnmount(() => {
-    if (channel && userId) {
-        window.Echo.leave(`notifications.${userId}`);
+    if (channel && window.Echo && channelName) {
+        window.Echo.leave(channelName);
+        channel = null;
     }
 });
 
-const goToNotifications = () => {
-    count.value = 0;
+function goToNotifications() {
     router.visit(route("notifications.index"));
-};
+}
 </script>
 
 <template>
     <div class="inline-block">
         <button
             type="button"
-            class="relative p-2 rounded-full hover:bg-white/10 transition"
+            class="relative rounded-full p-2 transition hover:bg-white/10"
+            aria-label="নোটিফিকেশন দেখুন"
             @click="goToNotifications"
         >
             <i class="fa-solid fa-bell text-2xl"></i>
+
             <span
                 v-if="count > 0"
-                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center ring-2 ring-white"
+                class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white"
             >
                 {{ count > 9 ? "9+" : count }}
             </span>
