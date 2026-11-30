@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Division;
 use App\Models\Education;
 use App\Models\EducationYear;
+use App\Models\Footer;
 use App\Models\Motamot;
 use App\Models\News;
 use App\Models\NewsUserView;

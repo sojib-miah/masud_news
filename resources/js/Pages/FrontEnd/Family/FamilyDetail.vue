@@ -19,8 +19,7 @@ const props = defineProps({
                     :href="route('our.family')"
                     class="inline-flex items-center text-green-700 hover:text-green-800 text-sm font-semibold mb-4"
                 >
-                    <i class="fa-solid fa-arrow-left mr-2"></i>
-                    সব ফ্যামিলিতে ফিরে যান
+                    <i class="fa-solid fa-arrow-left mr-2"></i> ফিরে যান
                 </Link>
 
                 <div

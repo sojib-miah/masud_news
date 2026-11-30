@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\Footer;
 use App\Models\News;
 use App\Models\NewsUserView;
 use App\Models\NewsView;
+use App\Models\SiteSetting;
 use App\Models\SubCategory;
 use App\Models\User;
 use App\Notifications\NewsStored;
@@ -286,6 +288,54 @@ class NewsController extends Controller
         return Inertia::render('FrontEnd/Dashboard/Reporter/ScheduleNews', [
             'news' => $news,
             'filters' => $request->only('search'),
+        ]);
+    }
+
+    // photocard 
+    public function photocard($slug)
+    {
+        $news = News::with([
+            'category',
+            'subcategory',
+            'user',
+            'publishedBy',
+        ])
+            ->published()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $site = SiteSetting::first();
+        $footer = Footer::first();
+
+        // Category name (bn_name preferred)
+        $categoryName = $news->category?->name
+            ?? 'সংবাদ';
+
+        // Reporter / publisher name (optional — not shown on photocard by default)
+        $reporterName = $news->user?->name ?? '';
+
+        return Inertia::render('FrontEnd/AllNews/Photocard', [
+            'news' => [
+                'id' => $news->id,
+                'title' => $news->title,
+                'image' => $news->image
+                    ? asset('storage/' . $news->image)
+                    : asset('/images/default.jpg'),
+                'created_at' => $news->created_at,
+                'category' => $categoryName,
+                'slug' => $news->slug,
+            ],
+            'site' => [
+                'name' => 'BangladeshNews',
+                'logo' => $site?->logo
+                    ? asset('storage/' . $site->logo)
+                    : asset('/images/default.jpg'),
+                'url' => config('app.url'),
+            ],
+            'ad' => [
+                'text' => 'আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন',
+                'phone' => $footer?->phone1 ?? '01320-991356',
+            ],
         ]);
     }
 }

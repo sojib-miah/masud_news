@@ -25,7 +25,7 @@ class MenuController extends Controller
         }
 
         return Inertia::render('Admin/Menu/Index', [
-            'menuList' => $query->with('parent', 'children')->latest()->paginate(20)->withQueryString(),
+            'menuList' => $query->with('parent', 'children')->latest()->paginate(10)->withQueryString(),
             'allPermissions' => Permission::pluck('name'),
             'allMenus' => Menu::select('id', 'title')->get(),
             'search' => $request->search,

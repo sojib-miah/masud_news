@@ -4,15 +4,18 @@ use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\LookupController;
 use App\Http\Controllers\Admin\ReporterActivityController;
+use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
 use App\Http\Controllers\FrontEnd\FooterController;
 use App\Http\Controllers\FrontEnd\HeaderController;
 use App\Http\Controllers\FrontEnd\TermesController;
 use App\Http\Controllers\FrontEnd\VideoController;
+use App\Http\Controllers\NewsController;
 use Illuminate\Support\Facades\Route;
 
 // frontend route 
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
+Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
 
 // backend admin route 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
@@ -52,4 +55,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/impersonate', [ImpersonateController::class, 'index'])->name('impersonate.index');
     Route::post('/impersonate', [ImpersonateController::class, 'login'])->name('impersonate.login');
     Route::post('/impersonate/leave', [ImpersonateController::class, 'leave'])->name('impersonate.leave');
+
+    // reporter id card
+    Route::get('/idcard', [ReporterIdCardController::class, 'index'])->name('idcard.index');
+    Route::post('/idcard/verify-pin', [ReporterIdCardController::class, 'verifyPin'])->name('idcard.verifyPin');
 });

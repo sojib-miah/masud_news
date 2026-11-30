@@ -179,11 +179,6 @@ const reporterImage = computed(() => {
 
 const reporterName = computed(() => props.news.user?.name || "স্টাফ রিপোর্টার");
 
-// const reporterTypes = computed(() => {
-//     const types = props.news.user?.reporter_profile?.types;
-//     if (!types || !types.length) return "ডেস্ক রিপোর্টার";
-//     return types.map((t) => t.name).join(", ");
-// });
 const reporterTypes = computed(() => {
     const user = props.news.user;
     // Admin হলে reporter type দেখাবে না
@@ -364,114 +359,6 @@ ${imageMarkup}
 </body></html>`);
     printWindow.document.close();
 };
-
-// ==================== TEXT TO SPEECH ====================
-const isReading = ref(false);
-let utterance = null;
-
-const speakNews = () => {
-    const el = document.getElementById("news-description");
-    const text = el ? el.innerText.trim() : "";
-    if (!text) return alert("No text found!");
-
-    const banglaRegex = /[\u0980-\u09FF]/;
-    let finalText = text;
-    if (banglaRegex.test(text)) {
-        finalText = transliterateBanglaToEnglish(text);
-    }
-
-    utterance = new SpeechSynthesisUtterance(finalText);
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find((v) => v.lang.includes("en")) || null;
-    if (enVoice) utterance.voice = enVoice;
-
-    utterance.rate = banglaRegex.test(text) ? 0.8 : 1;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
-    utterance.onstart = () => (isReading.value = true);
-    utterance.onend = () => (isReading.value = false);
-    utterance.onerror = () => (isReading.value = false);
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-};
-
-const stopReading = () => {
-    window.speechSynthesis.cancel();
-    isReading.value = false;
-};
-
-onUnmounted(() => {
-    window.speechSynthesis.cancel();
-    stopViewTimer();
-    if (countdownInterval) clearInterval(countdownInterval);
-});
-
-function transliterateBanglaToEnglish(text) {
-    const map = {
-        আ: "a",
-        "া": "a",
-        ই: "i",
-        "ি": "i",
-        উ: "u",
-        "ু": "u",
-        এ: "e",
-        "ে": "e",
-        ও: "o",
-        "ো": "o",
-        ক: "k",
-        খ: "kh",
-        গ: "g",
-        ঘ: "gh",
-        ঙ: "ng",
-        চ: "ch",
-        ছ: "chh",
-        জ: "j",
-        ঝ: "jh",
-        ঞ: "n",
-        ট: "t",
-        ঠ: "th",
-        ড: "d",
-        ঢ: "dh",
-        ণ: "n",
-        ত: "t",
-        থ: "th",
-        দ: "d",
-        ধ: "dh",
-        ন: "n",
-        প: "p",
-        ফ: "ph",
-        ব: "b",
-        ভ: "bh",
-        ম: "m",
-        য: "y",
-        র: "r",
-        ল: "l",
-        শ: "sh",
-        ষ: "sh",
-        স: "s",
-        হ: "h",
-        য়: "y",
-        "ঁ": "n",
-        "ং": "ng",
-        "ঃ": "h",
-        "০": "0",
-        "১": "1",
-        "২": "2",
-        "৩": "3",
-        "৪": "4",
-        "৫": "5",
-        "৬": "6",
-        "৭": "7",
-        "৮": "8",
-        "৯": "9",
-    };
-    return text
-        .split("")
-        .map((c) => map[c] || c)
-        .join("");
-}
 
 // ==================== PRAYER TIMES ====================
 const countdown = ref("");
@@ -807,29 +694,6 @@ const description2 = computed(() => {
                             হয়েছে। আজ এই নিউজ থেকে আর আয় করতে পারবেন না।
                         </div>
                         <article class="article-card">
-                            <!-- ==================== BREADCRUMB ==================== -->
-                            <!-- <nav
-                                    class="article-breadcrumb"
-                                    aria-label="Breadcrumb"
-                                >
-                                    <Link
-                                        :href="route('home')"
-                                        class="crumb-link"
-                                    >
-                                        <i class="fa-solid fa-house"></i>
-                                        মূল পাতা
-                                    </Link>
-                                    <i
-                                        class="fa-solid fa-angle-right crumb-sep"
-                                    ></i>
-                                    <Link
-                                        :href="route('all.news', 'jateey')"
-                                        class="crumb-link"
-                                    >
-                                        জাতীয়
-                                    </Link>
-                                </nav> -->
-
                             <!-- ==================== TITLE ==================== -->
                             <h1 class="article-title text-justify">
                                 {{ news.title }}
@@ -926,22 +790,13 @@ const description2 = computed(() => {
                                     <i class="fa-regular fa-copy"></i>
                                     <span>লিঙ্ক কপি</span>
                                 </button>
-                                <button
-                                    v-if="!isReading"
+                                <Link
+                                    :href="route('news.photocard', news.slug)"
                                     class="action-btn listen"
-                                    @click="speakNews"
                                 >
-                                    <i class="fa-solid fa-volume-high"></i>
-                                    <span>শুনুন</span>
-                                </button>
-                                <button
-                                    v-else
-                                    class="action-btn stop"
-                                    @click="stopReading"
-                                >
-                                    <i class="fa-solid fa-stop"></i>
-                                    <span>বন্ধ</span>
-                                </button>
+                                    <i class="fa-solid fa-image"></i>
+                                    <span>Photocard</span>
+                                </Link>
                             </div>
 
                             <!-- ==================== DESCRIPTION ==================== -->

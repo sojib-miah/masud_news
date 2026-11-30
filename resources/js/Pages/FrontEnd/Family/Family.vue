@@ -207,7 +207,7 @@ watch([search, activeType], () => {
 
                             <div class="p-4">
                                 <h3
-                                    class="font-bold text-slate-800 group-hover:text-green-700 transition"
+                                    class="font-bold leading-6 text-slate-800 group-hover:text-green-700 transition"
                                 >
                                     {{ f.name }}
                                 </h3>

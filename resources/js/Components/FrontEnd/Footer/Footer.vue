@@ -229,17 +229,30 @@ const web2 = computed(() => props.footer?.web2 || "");
                         | {{ footer.copy }}
                     </template>
                 </p>
-                <p class="designer flex items-center gap-2">
-                    <span>ডিজাইন ও ডেভেলপমেন্ট :</span>
-                    <a
-                        href="https://www.sojib.comitsbd.com"
-                        target="_blank"
-                        rel="noopener"
-                        class="designer-link"
-                    >
-                        Md: Sojib Mia
-                    </a>
-                </p>
+                <div>
+                    <p class="designer flex items-center gap-2 text-[14px]">
+                        <span>Powered By :</span>
+                        <a
+                            href="https://patakuribd.com/"
+                            target="_blank"
+                            rel="noopener"
+                            class="designer-link"
+                        >
+                            PatakuriBD
+                        </a>
+                    </p>
+                    <p class="designer flex items-center gap-2 text-[8px]">
+                        <span>ডিজাইন ও ডেভেলপমেন্ট :</span>
+                        <a
+                            href="https://www.sojib.comitsbd.com"
+                            target="_blank"
+                            rel="noopener"
+                            class="designer-link"
+                        >
+                            Md: Sojib Mia
+                        </a>
+                    </p>
+                </div>
             </div>
         </div>
     </footer>
