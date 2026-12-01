@@ -308,11 +308,7 @@ class NewsController extends Controller
         $footer = Footer::first();
 
         // Category name (bn_name preferred)
-        $categoryName = $news->category?->name
-            ?? 'সংবাদ';
-
-        // Reporter / publisher name (optional — not shown on photocard by default)
-        $reporterName = $news->user?->name ?? '';
+        $categoryName = $news->category?->name ?? 'সংবাদ';
 
         return Inertia::render('FrontEnd/AllNews/Photocard', [
             'news' => [
@@ -326,15 +322,16 @@ class NewsController extends Controller
                 'slug' => $news->slug,
             ],
             'site' => [
-                'name' => 'BangladeshNews',
-                'logo' => $site?->logo
-                    ? asset('storage/' . $site->logo)
-                    : asset('/images/default.jpg'),
-                'url' => config('app.url'),
+                'name' => 'বাংলাদেশ নিউজ টুডে',
+                'english_name' => 'Bangladesh News Today',
+                'url' => 'bangladeshnews.today',
+                'logo_url' => $site?->logo ? asset('storage/' . $site->logo) : null,
+                'youtube' => '@bangladeshnews.today24',
+                'comment_text' => 'বিস্তারিত কমেন্টে',
             ],
             'ad' => [
                 'text' => 'আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন',
-                'phone' => $footer?->phone1 ?? '01320-991356',
+                'phone' => $footer?->phone1 ?? '01320991356',
             ],
         ]);
     }

@@ -11,11 +11,13 @@ use App\Http\Controllers\FrontEnd\HeaderController;
 use App\Http\Controllers\FrontEnd\TermesController;
 use App\Http\Controllers\FrontEnd\VideoController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PathockController;
 use Illuminate\Support\Facades\Route;
 
 // frontend route 
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
 Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
+Route::get('/all/pathocks', [PathockController::class, 'allPathocks'])->name('pathock.all');
 
 // backend admin route 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {

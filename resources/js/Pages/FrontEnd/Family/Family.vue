@@ -101,24 +101,48 @@ watch([search, activeType], () => {
                     class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-6"
                 >
                     <div class="flex flex-col gap-3">
-                        <div class="relative">
-                            <i
-                                class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                            ></i>
-                            <input
-                                v-model="search"
-                                type="text"
-                                placeholder="নাম বা ফোন দিয়ে খুঁজুন..."
-                                class="w-full border border-slate-300 rounded-lg pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                            />
-                            <button
-                                v-if="search"
-                                type="button"
-                                @click="clearSearch"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500"
+                        <!-- Search & Action Bar -->
+                        <div
+                            class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-6"
+                        >
+                            <div
+                                class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"
                             >
-                                <i class="fa-solid fa-times"></i>
-                            </button>
+                                <!-- Search Input (Grows to fill space) -->
+                                <div class="relative w-full sm:flex-1">
+                                    <i
+                                        class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                    ></i>
+                                    <input
+                                        v-model="search"
+                                        type="text"
+                                        placeholder="নাম বা ফোন দিয়ে খুঁজুন..."
+                                        class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-11 pr-10 py-3 text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all duration-200"
+                                    />
+                                    <button
+                                        v-if="search"
+                                        type="button"
+                                        @click="clearSearch"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all duration-200"
+                                        title="Clear search"
+                                    >
+                                        <i
+                                            class="fa-solid fa-times text-sm"
+                                        ></i>
+                                    </button>
+                                </div>
+
+                                <!-- All Pathocks Button -->
+                                <Link
+                                    :href="route('pathock.all')"
+                                    class="group flex items-center justify-center gap-2 w-full sm:w-auto text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 py-3 px-6 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200 active:scale-95"
+                                >
+                                    <i
+                                        class="fa-solid fa-users text-base group-hover:scale-110 transition-transform"
+                                    ></i>
+                                    সকল নিবন্ধিত পাঠকবৃন্দ
+                                </Link>
+                            </div>
                         </div>
 
                         <div class="flex flex-wrap gap-2">
@@ -385,9 +409,9 @@ watch([search, activeType], () => {
                     >
                         <i class="fa-solid fa-id-badge text-green-600 mr-2"></i>
                         রিপোর্টার
-                        <span class="text-sm font-normal text-slate-400">
+                        <!-- <span class="text-sm font-normal text-slate-400">
                             ({{ filteredReporters.length }})
-                        </span>
+                        </span> -->
                     </h2>
 
                     <div
