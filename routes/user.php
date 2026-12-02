@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\LookupController;
@@ -61,4 +62,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // reporter id card
     Route::get('/idcard', [ReporterIdCardController::class, 'index'])->name('idcard.index');
     Route::post('/idcard/verify-pin', [ReporterIdCardController::class, 'verifyPin'])->name('idcard.verifyPin');
+
+    // ad routs 
+    Route::get('/ads', [AdController::class, 'index'])->name('ads.index');
+    Route::get('/ads/list', [AdController::class, 'list'])->name('ads.list');
+    Route::post('/ads', [AdController::class, 'store'])->name('ads.store');
+    Route::put('/ads/{ad}', [AdController::class, 'update'])->name('ads.update'); // use POST for multipart
+    Route::delete('/ads/{ad}', [AdController::class, 'destroy'])->name('ads.destroy');
+    Route::patch('/ads/{ad}/toggle', [AdController::class, 'toggle'])->name('ads.toggle');
 });

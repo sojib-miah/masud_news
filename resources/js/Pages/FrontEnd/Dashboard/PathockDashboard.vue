@@ -53,8 +53,8 @@ const walletCards = computed(() => [
         ring: "ring-purple-300",
     },
     {
-        label: "Daily Return Wallet",
-        value: props.wallets.daily_return ?? 0,
+        label: "Withdrawn Wallet",
+        value: props.wallets.totalWithdrawn ?? 0,
         icon: "fa-solid fa-money-bill-wave",
         gradient: "from-teal-500 to-teal-700",
         ring: "ring-teal-300",

@@ -220,11 +220,11 @@ async function downloadPhotocard() {
                     </div>
 
                     <div class="pc-header-meta">
-                        <span class="pc-category">
+                        <!-- <span class="pc-category">
                             {{ news.category }}
-                        </span>
+                        </span> -->
 
-                        <span class="pc-date">
+                        <span class="pc-date mt-[40px] mr-[20px]">
                             {{ banglaDate }}
                         </span>
                     </div>
@@ -245,14 +245,14 @@ async function downloadPhotocard() {
                             loading="lazy"
                         />
 
-                        <div class="image-watermark-layer" aria-hidden="true">
+                        <!-- <div class="image-watermark-layer" aria-hidden="true">
                             <div
                                 v-for="item in 12"
                                 :key="item"
                                 class="image-watermark"
                                 :style="watermarkStyle"
                             ></div>
-                        </div>
+                        </div> -->
 
                         <div class="image-bottom-landscape">
                             <svg
@@ -300,36 +300,19 @@ async function downloadPhotocard() {
                     </div>
                 </div>
 
-                <div class="pc-social-strip">
-                    <div class="social-item youtube-item">
-                        <i class="fa-brands fa-youtube"></i>
-                        <span>{{
-                            site.youtube || "@bangladeshnews.today24"
-                        }}</span>
-                    </div>
-
-                    <div class="social-item website-item">
-                        <i class="fa-solid fa-globe"></i>
-                        <span>{{ site.url || "bangladeshnews.today" }}</span>
-                    </div>
-
-                    <div class="social-item comment-item">
-                        <i class="fa-regular fa-comment-dots"></i>
-                        <span>
-                            {{ site.comment_text || "বিস্তারিত কমেন্টে" }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="pc-ad-strip">
-                    <div class="ad-message">
-                        {{ ad.text || "আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন" }}
-                    </div>
-
-                    <div class="ad-contact">
-                        <i class="fa-brands fa-whatsapp"></i>
-                        <span>{{ ad.phone || "01320991356" }}</span>
-                    </div>
+                <div class="w-full px-[5%]" v-if="ad.image">
+                    <a :href="ad.url" target="_blank">
+                        <img
+                            v-if="ad.image"
+                            :src="ad.image"
+                            :alt="ad.url || 'Advertisement'"
+                            class="w-full h-[110px] mt-2"
+                            loading="lazy"
+                            @error="
+                                (e) => (e.target.src = '/images/default.jpg')
+                            "
+                        />
+                    </a>
                 </div>
             </div>
         </div>
@@ -594,7 +577,7 @@ async function downloadPhotocard() {
 }
 
 .pc-date {
-    color: #334155;
+    color: #000;
     font-size: clamp(10px, 1.6vw, 14px);
     font-weight: 700;
 }
@@ -729,89 +712,6 @@ async function downloadPhotocard() {
 .title-decoration span:nth-child(2) {
     width: 38px;
     background: #087348;
-}
-
-.pc-social-strip {
-    position: relative;
-    z-index: 4;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 5px;
-    padding: 0 3%;
-    border-top: 2px solid #087348;
-    border-bottom: 2px solid #087348;
-    background: #ffdf51;
-    color: #111;
-}
-
-.social-item {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: clamp(9px, 1.6vw, 15px);
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.social-item i {
-    flex-shrink: 0;
-    font-size: clamp(14px, 2.2vw, 23px);
-}
-
-.youtube-item i {
-    color: #e62117;
-}
-
-.website-item i,
-.comment-item i {
-    color: #174638;
-}
-
-.social-item span {
-    text-overflow: ellipsis;
-}
-
-.pc-ad-strip {
-    position: relative;
-    z-index: 4;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 1% 4%;
-    background: #f7f3e8;
-    border-top: 4px solid #087348;
-}
-
-.ad-message {
-    flex: 1;
-    min-width: 0;
-    color: #bc2016;
-    font-size: clamp(13px, 2.5vw, 25px);
-    font-weight: 900;
-    text-align: center;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.ad-contact {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 6px;
-    color: #172554;
-    font-family: Arial, sans-serif;
-    font-size: clamp(11px, 2.2vw, 22px);
-}
-
-.ad-contact i {
-    color: #25d366;
-    font-size: clamp(18px, 3vw, 30px);
 }
 
 .controls {
@@ -975,29 +875,6 @@ async function downloadPhotocard() {
     .pc-category {
         padding: 3px 6px;
     }
-
-    .pc-social-strip {
-        gap: 3px;
-        padding: 0 2%;
-    }
-
-    .social-item {
-        gap: 3px;
-        font-size: 8px;
-    }
-
-    .social-item i {
-        font-size: 12px;
-    }
-
-    .ad-message {
-        font-size: 11px;
-    }
-
-    .ad-contact {
-        font-size: 10px;
-    }
-
     .controls {
         padding: 15px;
     }

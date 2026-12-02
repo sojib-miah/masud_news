@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ad;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Footer;
@@ -27,7 +28,7 @@ class NewsController extends Controller
             'language' => 'required',
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'required|image',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
             'categories' => 'required|array|min:1',
             'categories.*' => 'integer|exists:categories,id',
             'subcategories' => 'nullable|array',
@@ -105,7 +106,7 @@ class NewsController extends Controller
             'language' => 'required|in:1,2',
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'nullable|image',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
             'categories' => 'required|array|min:1',
             'categories.*' => 'integer|exists:categories,id',
             'subcategories' => 'nullable|array',
@@ -305,7 +306,7 @@ class NewsController extends Controller
             ->firstOrFail();
 
         $site = SiteSetting::first();
-        $footer = Footer::first();
+        $ad = Ad::first();
 
         // Category name (bn_name preferred)
         $categoryName = $news->category?->name ?? 'সংবাদ';
@@ -324,14 +325,11 @@ class NewsController extends Controller
             'site' => [
                 'name' => 'বাংলাদেশ নিউজ টুডে',
                 'english_name' => 'Bangladesh News Today',
-                'url' => 'bangladeshnews.today',
                 'logo_url' => $site?->logo ? asset('storage/' . $site->logo) : null,
-                'youtube' => '@bangladeshnews.today24',
-                'comment_text' => 'বিস্তারিত কমেন্টে',
             ],
             'ad' => [
-                'text' => 'আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন',
-                'phone' => $footer?->phone1 ?? '01320991356',
+                'url' => $ad?->link,
+                'image' => $ad?->image ? asset('storage/' . $ad->image) : null,
             ],
         ]);
     }

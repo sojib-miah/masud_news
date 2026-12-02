@@ -31,6 +31,7 @@ return new class extends Migration {
             $table->decimal('generation_commission', 10, 2)->default(0);
             $table->decimal('total_earning', 10, 2)->default(0);
             $table->decimal('total_balance', 10, 2)->default(0);
+            $table->decimal('total_withdrawn', 12, 2)->default(0);
             $table->integer('published_news')->default(0);
             $table->decimal('reporter_income', 10, 2)->default(0);
             $table->boolean('is_paid')->default(false);

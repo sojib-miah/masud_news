@@ -608,6 +608,7 @@ class UserController extends Controller
                 'daily_return' => $user->daily_return_wallet,
                 'gift_wallet' => $user->gift_wallet,
                 'marketing_wallet' => $user->marketing_wallet,
+                'totalWithdrawn' => $user->total_withdrawn, //(float)
             ],
         ]);
     }

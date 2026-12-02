@@ -9,12 +9,33 @@ export default defineConfig({
             input: ["resources/css/app.css", "resources/js/app.js"],
             refresh: true,
         }),
-        vue(),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+            },
+        }),
         tailwindcss(),
     ],
     server: {
-    proxy: {
-      '/broadcasting/auth': 'http://localhost:8000',
+        host: "127.0.0.1",
+        port: 5173,
+        strictPort: true, // fail if 5173 is taken, instead of moving to 5174
+        hmr: {
+            host: "127.0.0.1",
+            port: 5173,
+            protocol: "ws",
+        },
+        cors: true, // allow any origin during dev
+        origin: "http://127.0.0.1:5173", // explicit origin so asset URLs are absolute
+        proxy: {
+            "/broadcasting/auth": {
+                target: "http://127.0.0.1:8000",
+                changeOrigin: true,
+                ws: false,
+            },
+        },
     },
-  },
 });

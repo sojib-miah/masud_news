@@ -119,6 +119,13 @@ class OrderController extends Controller
             'stock_money_used' => $stockMoneyUsed,
         ]);
 
+        //  Increment user's total_withdrawn by 20% of the order income
+        $withdrawalIncrement = $total * 0.20;
+
+        if ($withdrawalIncrement > 0) {
+            $user->increment('total_withdrawn', $withdrawalIncrement);
+        }
+
         if ($balanceUsed > 0) {
             $user->total_balance -= $balanceUsed;
             $user->save();
@@ -147,7 +154,6 @@ class OrderController extends Controller
 
         // order items
         foreach ($carts as $cart) {
-
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $cart->product_id,
@@ -159,9 +165,7 @@ class OrderController extends Controller
         // DELETE ONLY USER CART
         Cart::where('user_id', $user->id)->delete();
 
-        return redirect()
-            ->route('cart.index')
-            ->with('status', 'Order placed successfully');
+        return redirect()->route('cart.index')->with('status', 'Order placed successfully');
     }
 
     private function distributeGenerationCommission($user, $amount)
