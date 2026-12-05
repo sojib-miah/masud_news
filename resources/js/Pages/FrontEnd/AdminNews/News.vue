@@ -962,7 +962,6 @@ async function updateStatus(newStatus) {
                                     ></div>
                                 </div>
                             </div>
-
                             <!-- Details -->
                             <div
                                 v-else-if="newsDetails"
@@ -1303,6 +1302,30 @@ async function updateStatus(newStatus) {
                                                     formatDateTime(
                                                         newsDetails.updated_at,
                                                     )
+                                                }}
+                                            </p>
+                                        </div>
+                                        <div
+                                            class="rounded-lg bg-slate-50 ring-1 ring-slate-200 p-2.5"
+                                        >
+                                            <p
+                                                class="text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                                            >
+                                                Created By
+                                            </p>
+                                            <p
+                                                class="text-sm font-semibold text-slate-800"
+                                            >
+                                                Name :
+                                                {{
+                                                    newsDetails.user
+                                                        ? newsDetails.user
+                                                        : `User #${newsDetails.created_by}`
+                                                }}
+                                                | Phone :
+                                                {{
+                                                    newsDetails.phone ??
+                                                    `Phone #${newsDetails.created_by}`
                                                 }}
                                             </p>
                                         </div>

@@ -230,25 +230,37 @@ function setField(field, value) {
                         class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-md overflow-hidden"
                     >
                         <div
-                            class="flex items-center gap-2 border-b border-slate-100 px-5 py-4"
+                            class="flex justify-between items-center flex-wrap gap-5 border-b border-slate-100 px-5 py-4"
                         >
-                            <span
-                                class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow"
-                            >
-                                <i class="fa-solid fa-file-lines text-sm"></i>
-                            </span>
-                            <div>
-                                <h2
-                                    class="text-base sm:text-lg font-bold text-slate-800"
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow"
                                 >
-                                    Content
-                                </h2>
-                                <p class="text-xs text-slate-500">
-                                    Title, language, tags & body
+                                    <i
+                                        class="fa-solid fa-file-lines text-sm"
+                                    ></i>
+                                </span>
+                                <div>
+                                    <h2
+                                        class="text-base sm:text-lg font-bold text-slate-800"
+                                    >
+                                        Content
+                                    </h2>
+                                    <p class="text-xs text-slate-500">
+                                        Title, language, tags & body
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <p>Created by:</p>
+                                <p class="py-1 text-green-500">
+                                    Name : {{ props.news.user.name }}
+                                </p>
+                                <p class="text-green-500">
+                                    Phone : {{ props.news.user.phone }}
                                 </p>
                             </div>
                         </div>
-
                         <div class="p-5 space-y-4">
                             <!-- Language -->
                             <div>

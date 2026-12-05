@@ -12,6 +12,7 @@ use App\Models\Motamot;
 use App\Models\News;
 use App\Models\NewsUserView;
 use App\Models\NewsView;
+use App\Models\Package;
 use App\Models\PathockProfile;
 use App\Models\Product;
 use App\Models\ReporterArea;
@@ -630,6 +631,12 @@ class UserController extends Controller
             ->where('status', 1)
             ->count();
 
+        $packages = Package::with(['images', 'items'])
+            ->where('status', 1)
+            ->orderByDesc('id')
+            ->limit(12)
+            ->get();
+
         return Inertia::render('FrontEnd/Dashboard/ReporterDashboard', [
             'role' => $user->role,
             'stats' => [
@@ -640,6 +647,7 @@ class UserController extends Controller
                 'total_withdraw' => $user->total_withdraw ?? 0,
                 'total_balance' => ($user->reporter_income ?? 0) - ($user->total_withdraw ?? 0),
             ],
+            'packages' => $packages,
         ]);
     }
 

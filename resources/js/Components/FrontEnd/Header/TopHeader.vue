@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
 }
 
 .date-text {
-    overflow: hidden;
+    /* overflow: hidden; */
     text-overflow: ellipsis;
 }
 

@@ -332,7 +332,18 @@ const leaveImpersonation = () => {
                         <i class="fa-regular fa-eye"></i>
                         <span>View Site</span>
                     </a>
-
+                    <div class="border-l border-slate-200 pl-3 sm:pl-6">
+                        <Link
+                            class="relative inline-flex items-center justify-center h-10 w-10 rounded-lg text-slate-600 hover:text-green-700 hover:bg-green-50 transition"
+                        >
+                            <i class="fa-solid fa-cart-shopping text-lg"></i>
+                            <span
+                                class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white"
+                            >
+                                0
+                            </span>
+                        </Link>
+                    </div>
                     <!-- User Profile -->
                     <div
                         class="flex items-center gap-3 border-l border-slate-200 pl-3 sm:pl-6"

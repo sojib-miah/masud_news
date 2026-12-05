@@ -168,7 +168,7 @@ class AdminNewsController extends Controller
 
     public function edit(News $news)
     {
-        $news->load(['categories', 'subcategories']);
+        $news->load(['categories', 'subcategories', 'user']);
 
         $news->schedule = $news->schedule
             ? Carbon::parse($news->schedule)->format('Y-m-d H:i:s')
@@ -260,7 +260,7 @@ class AdminNewsController extends Controller
     // GET /admin/news/{news}/show — returns full details as JSON
     public function show(News $news)
     {
-        $news->load(['category', 'subcategory', 'categories', 'subcategories']);
+        $news->load(['category', 'subcategory', 'categories', 'subcategories', 'user']);
 
         return response()->json([
             'news' => [
@@ -288,6 +288,8 @@ class AdminNewsController extends Controller
                 'updated_at' => $news->updated_at?->toIso8601String(),
                 'published_by' => $news->published_by,
                 'created_by' => $news->created_by,
+                'user' => $news->user?->name,
+                'phone' => $news->user?->phone,
             ],
             'publishers' => User::whereIn('id', function ($q) {
                 // You can restrict this — for now, list all users

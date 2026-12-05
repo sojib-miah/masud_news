@@ -77,7 +77,7 @@ function goToNotifications() {
                 v-if="count > 0"
                 class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white"
             >
-                {{ count > 9 ? "9+" : count }}
+                {{ count > 9 ? "99+" : count }}
             </span>
         </button>
     </div>

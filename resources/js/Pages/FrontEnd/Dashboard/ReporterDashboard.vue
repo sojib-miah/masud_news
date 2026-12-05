@@ -5,6 +5,11 @@ import { Head, Link, router, usePage } from "@inertiajs/vue3";
 import AlertModal from "@/Shared/AlertModal.vue";
 import { route } from "ziggy-js";
 import { computed, ref, watch } from "vue";
+import axios from "axios";
+
+const props = defineProps({
+    packages: { type: Array, default: () => [] },
+});
 
 const page = usePage();
 const stats = computed(() => page.props.stats || {});
@@ -46,6 +51,55 @@ function closeModal() {
 }
 
 const showPendingAlert = ref(true);
+
+const addingToCart = ref(null); // holds the id currently being added
+const toast = ref({ show: false, message: "", type: "success" });
+
+let toastTimer = null;
+function showToast(message, type = "success") {
+    toast.value = { show: true, message, type };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toast.value.show = false), 2600);
+}
+
+// Add to cart (POST /cart/add)
+async function addToCart(pkg) {
+    if (addingToCart.value) return;
+    addingToCart.value = pkg.id;
+
+    try {
+        await axios.post(route("cart.add"), {
+            package_id: pkg.id,
+            quantity: 1,
+        });
+        showToast(`"${pkg.name}" কার্টে যোগ হয়েছে!`, "success");
+    } catch (e) {
+        const msg =
+            e.response?.data?.message ||
+            "কার্টে যোগ করা যায়নি, আবার চেষ্টা করুন।";
+        showToast(msg, "error");
+    } finally {
+        addingToCart.value = null;
+    }
+}
+
+// View details (navigate)
+function viewDetails(pkg) {
+    router.visit(route("package.details", pkg.slug));
+}
+
+// helper: show discounted price nicely
+function formatPrice(v) {
+    if (v === null || v === undefined || v === "") return "—";
+    return "৳" + Number(v).toLocaleString();
+}
+
+// helper: calculate % discount (optional badge)
+function discountPercent(pkg) {
+    if (!pkg.price || !pkg.discount_price) return 0;
+    const d = (1 - pkg.discount_price / pkg.price) * 100;
+    return Math.round(d);
+}
 </script>
 
 <template>
@@ -336,7 +390,172 @@ const showPendingAlert = ref(true);
                     </div>
                 </div>
             </div>
+
+            <!-- ==================== PACKAGES ==================== -->
+            <section v-if="props.packages.length > 0" class="mt-10">
+                <!-- Section header -->
+                <div class="flex items-end justify-between mb-5">
+                    <div>
+                        <h2
+                            class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2"
+                        >
+                            <i class="fa-solid fa-box-open text-green-600"></i>
+                            আমাদের প্যাকেজগুলো
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            বিশেষ ছাড়ে কিনুন একসাথে একাধিক পণ্য।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Grid -->
+                <div
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+                >
+                    <div
+                        v-for="pkg in props.packages"
+                        :key="pkg.id"
+                        class="group bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                    >
+                        <!-- Image -->
+                        <div
+                            class="relative aspect-[4/3] bg-slate-100 overflow-hidden"
+                        >
+                            <img
+                                v-if="pkg.cover_image"
+                                :src="pkg.cover_image"
+                                :alt="pkg.name"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                loading="lazy"
+                            />
+                            <div
+                                v-else
+                                class="w-full h-full flex items-center justify-center text-slate-300"
+                            >
+                                <i class="fa-solid fa-image text-5xl"></i>
+                            </div>
+
+                            <!-- Discount badge -->
+                            <span
+                                v-if="discountPercent(pkg) > 0"
+                                class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg"
+                            >
+                                -{{ discountPercent(pkg) }}%
+                            </span>
+
+                            <!-- Items count badge -->
+                            <span
+                                class="absolute top-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1"
+                            >
+                                <i
+                                    class="fa-solid fa-layer-group text-[10px]"
+                                ></i>
+                                {{ pkg.items.length }} items
+                            </span>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3
+                                class="font-bold text-slate-800 text-base line-clamp-1 mb-1"
+                                :title="pkg.name"
+                            >
+                                {{ pkg.name }}
+                            </h3>
+
+                            <p
+                                v-if="pkg.description"
+                                class="text-xs text-slate-500 line-clamp-2 mb-3 min-h-[32px]"
+                            >
+                                {{ pkg.description }}
+                            </p>
+                            <p
+                                v-else
+                                class="text-xs text-slate-400 mb-3 min-h-[32px]"
+                            >
+                                প্যাকেজের বিস্তারিত দেখতে View Details ক্লিক
+                                করুন।
+                            </p>
+
+                            <!-- Price -->
+                            <div class="flex items-baseline gap-2 mb-4">
+                                <span class="text-xl font-bold text-green-600">
+                                    {{
+                                        formatPrice(
+                                            pkg.discount_price || pkg.price,
+                                        )
+                                    }}
+                                </span>
+                                <span
+                                    v-if="
+                                        pkg.discount_price &&
+                                        pkg.discount_price < pkg.price
+                                    "
+                                    class="text-sm text-slate-400 line-through"
+                                >
+                                    {{ formatPrice(pkg.price) }}
+                                </span>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="mt-auto flex gap-2">
+                                <button
+                                    type="button"
+                                    @click="addToCart(pkg)"
+                                    :disabled="addingToCart === pkg.id"
+                                    class="flex-1 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2.5 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                    <i
+                                        v-if="addingToCart === pkg.id"
+                                        class="fa-solid fa-spinner fa-spin"
+                                    ></i>
+                                    <i v-else class="fa-solid fa-cart-plus"></i>
+                                    {{
+                                        addingToCart === pkg.id
+                                            ? "যোগ হচ্ছে..."
+                                            : "Add to Cart"
+                                    }}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="viewDetails(pkg)"
+                                    class="flex-1 border border-slate-300 hover:border-green-500 hover:text-green-600 text-slate-700 text-sm font-semibold py-2.5 rounded-lg flex items-center justify-center gap-2 transition bg-white"
+                                >
+                                    <i class="fa-solid fa-eye"></i>
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
+
+        <!-- ==================== TOAST ==================== -->
+        <Transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="opacity-0 translate-y-4"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 translate-y-4"
+        >
+            <div
+                v-if="toast.show"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10000] px-5 py-3 rounded-xl shadow-2xl text-white text-sm font-semibold flex items-center gap-2"
+                :class="toast.type === 'error' ? 'bg-red-600' : 'bg-green-600'"
+            >
+                <i
+                    :class="
+                        toast.type === 'error'
+                            ? 'fa-solid fa-circle-exclamation'
+                            : 'fa-solid fa-circle-check'
+                    "
+                ></i>
+                {{ toast.message }}
+            </div>
+        </Transition>
 
         <!-- pending news alert  -->
         <Transition name="pending-alert">

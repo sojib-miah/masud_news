@@ -4,9 +4,11 @@ use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\LookupController;
+use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
+use App\Http\Controllers\FrontEnd\CartController;
 use App\Http\Controllers\FrontEnd\FooterController;
 use App\Http\Controllers\FrontEnd\HeaderController;
 use App\Http\Controllers\FrontEnd\TermesController;
@@ -19,6 +21,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
 Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
 Route::get('/all/pathocks', [PathockController::class, 'allPathocks'])->name('pathock.all');
+
+Route::middleware(['auth'])->group(function () {
+    // Add package to cart
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    // View package details
+    Route::get('/packages/{slug}', [\App\Http\Controllers\FrontEnd\PackageController::class, 'show'])->name('package.details');
+});
 
 // backend admin route 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
@@ -67,7 +76,15 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/ads', [AdController::class, 'index'])->name('ads.index');
     Route::get('/ads/list', [AdController::class, 'list'])->name('ads.list');
     Route::post('/ads', [AdController::class, 'store'])->name('ads.store');
-    Route::put('/ads/{ad}', [AdController::class, 'update'])->name('ads.update'); // use POST for multipart
+    Route::put('/ads/{ad}', [AdController::class, 'update'])->name('ads.update');
     Route::delete('/ads/{ad}', [AdController::class, 'destroy'])->name('ads.destroy');
     Route::patch('/ads/{ad}/toggle', [AdController::class, 'toggle'])->name('ads.toggle');
+
+    // package routes
+    Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
+    Route::get('/packages/list', [PackageController::class, 'list'])->name('packages.list');
+    Route::post('/packages', [PackageController::class, 'store'])->name('packages.store');
+    Route::put('/packages/{package}', [PackageController::class, 'update'])->name('packages.update');
+    Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
+    Route::patch('/packages/{package}/toggle', [PackageController::class, 'toggle'])->name('packages.toggle');
 });
