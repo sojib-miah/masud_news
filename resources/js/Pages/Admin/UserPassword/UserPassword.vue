@@ -1,10 +1,11 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
+import FlashMessage from "@/Shared/FlashMessage.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import axios from "axios";
 import { route } from "ziggy-js";
 import Layout from "@/Shared/Layout.vue";
 import { Head } from "@inertiajs/vue3";
-import FlashMessage from "@/Shared/FlashMessage.vue";
 
 // ────────── State ──────────
 const users = ref([]);
@@ -123,6 +124,7 @@ async function submitPassword() {
         type="success"
     />
     <Layout>
+        <Breadcrumb />
         <div>
             <!-- Header -->
             <div

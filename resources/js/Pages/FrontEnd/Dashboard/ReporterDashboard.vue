@@ -4,7 +4,7 @@ import FlashMessage from "@/Shared/FlashMessage.vue";
 import { Head, Link, router, usePage } from "@inertiajs/vue3";
 import AlertModal from "@/Shared/AlertModal.vue";
 import { route } from "ziggy-js";
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onMounted } from "vue";
 import axios from "axios";
 
 const props = defineProps({
@@ -63,21 +63,28 @@ function showToast(message, type = "success") {
 }
 
 // Add to cart (POST /cart/add)
+const cartCount = ref(0);
 async function addToCart(pkg) {
     if (addingToCart.value) return;
     addingToCart.value = pkg.id;
 
     try {
-        await axios.post(route("cart.add"), {
+        const { data } = await axios.post(route("reporter.cart.add"), {
             package_id: pkg.id,
             quantity: 1,
         });
+        cartCount.value = data.cart_count;
+        window.dispatchEvent(
+            new CustomEvent("cart-updated", {
+                detail: { count: data.cart_count },
+            }),
+        );
         showToast(`"${pkg.name}" কার্টে যোগ হয়েছে!`, "success");
     } catch (e) {
-        const msg =
-            e.response?.data?.message ||
-            "কার্টে যোগ করা যায়নি, আবার চেষ্টা করুন।";
-        showToast(msg, "error");
+        showToast(
+            e.response?.data?.message || "কার্টে যোগ করা যায়নি।",
+            "error",
+        );
     } finally {
         addingToCart.value = null;
     }
@@ -246,7 +253,8 @@ function discountPercent(pkg) {
                         <h2
                             class="text-3xl sm:text-4xl font-bold text-slate-800 mb-4"
                         >
-                            ৳{{ stats.reporter_income || 0 }}
+                            <span class="text-sm">RPV</span>
+                            {{ stats.reporter_income || 0 }}
                         </h2>
                         <span
                             class="text-xs font-bold text-blue-600 flex items-center gap-1"
@@ -283,7 +291,8 @@ function discountPercent(pkg) {
                                 <h3 class="text-lg font-bold">Your Balance</h3>
                             </div>
                             <h2 class="text-4xl sm:text-5xl font-bold mt-2">
-                                ৳{{ stats.total_balance || 0 }}
+                                <span class="text-sm">RPV</span>
+                                {{ stats.total_balance || 0 }}
                             </h2>
                             <p class="text-green-100 text-sm mt-2">
                                 Amount available for immediate withdrawal
@@ -298,7 +307,8 @@ function discountPercent(pkg) {
                                     Total Income
                                 </p>
                                 <p class="font-bold text-lg">
-                                    ৳{{ stats.reporter_income || 0 }}
+                                    <span class="text-sm">RPV</span>
+                                    {{ stats.reporter_income || 0 }}
                                 </p>
                             </div>
                             <div
@@ -309,7 +319,8 @@ function discountPercent(pkg) {
                                     Total Withdrawals
                                 </p>
                                 <p class="font-bold text-lg">
-                                    ৳{{ stats.total_withdraw || 0 }}
+                                    <span class="text-sm">RPV</span>
+                                    {{ stats.total_withdraw || 0 }}
                                 </p>
                             </div>
                         </div>

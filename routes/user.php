@@ -8,9 +8,10 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
-use App\Http\Controllers\FrontEnd\CartController;
+use App\Http\Controllers\FrontEnd\ReporterCartController;
 use App\Http\Controllers\FrontEnd\FooterController;
 use App\Http\Controllers\FrontEnd\HeaderController;
+use App\Http\Controllers\FrontEnd\ReporterOrderController;
 use App\Http\Controllers\FrontEnd\TermesController;
 use App\Http\Controllers\FrontEnd\VideoController;
 use App\Http\Controllers\NewsController;
@@ -22,10 +23,23 @@ Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
 Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
 Route::get('/all/pathocks', [PathockController::class, 'allPathocks'])->name('pathock.all');
 
-Route::middleware(['auth'])->group(function () {
-    // Add package to cart
-    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-    // View package details
+Route::middleware(['auth', 'reporter.approved'])->group(function () {
+    // Cart
+    Route::post('/reporter/cart/add', [ReporterCartController::class, 'add'])->name('reporter.cart.add');
+    Route::get('/reporter/cart/count', [ReporterCartController::class, 'count'])->name('reporter.cart.count');
+    Route::get('/reporter/cart', [ReporterCartController::class, 'index'])->name('reporter.cart.index');
+    Route::patch('/reporter/cart/{cart}', [ReporterCartController::class, 'update'])->name('reporter.cart.update');
+    Route::delete('/reporter/cart/{cart}', [ReporterCartController::class, 'remove'])->name('reporter.cart.remove');
+
+    // Checkout
+    Route::get('/reporter/checkout', [ReporterOrderController::class, 'create'])->name('reporter.checkout');
+    Route::post('/reporter/checkout', [ReporterOrderController::class, 'store'])->name('reporter.checkout.store');
+    Route::get('/reporter/orders', [ReporterOrderController::class, 'history'])->name('reporter.orders.index');
+    Route::get('/reporter/orders/{reporterOrder}', [ReporterOrderController::class, 'show'])->name('reporter.orders.show');
+    Route::get('/reporter/orders/{reporterOrder}/invoice', [ReporterOrderController::class, 'invoice'])->name('reporter.orders.invoice');
+    Route::get('/reporter/orders/{reporterOrder}/invoice/download', [ReporterOrderController::class, 'invoiceDownload'])->name('reporter.orders.invoice.download');
+
+    // Package details
     Route::get('/packages/{slug}', [\App\Http\Controllers\FrontEnd\PackageController::class, 'show'])->name('package.details');
 });
 
@@ -87,4 +101,11 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::put('/packages/{package}', [PackageController::class, 'update'])->name('packages.update');
     Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
     Route::patch('/packages/{package}/toggle', [PackageController::class, 'toggle'])->name('packages.toggle');
+
+    // reporter order routs 
+    Route::get('/reporter-orders', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'index'])->name('reporter-orders.index');
+    Route::get('/reporter-orders/{reporterOrder}', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'show'])->name('reporter-orders.show');
+    Route::patch('/reporter-orders/{reporterOrder}/status', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'updateStatus'])->name('reporter-orders.updateStatus');
+    Route::get('/reporter-orders/{reporterOrder}/invoice', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'invoice'])->name('reporter-orders.invoice');
+    Route::get('/reporter-orders/{reporterOrder}/invoice/download', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'invoiceDownload'])->name('reporter-orders.invoice.download');
 });

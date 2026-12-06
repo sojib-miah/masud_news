@@ -1,7 +1,8 @@
 <script setup>
 import { Link, useForm, usePage, Head, router } from "@inertiajs/vue3";
 import { route } from "ziggy-js";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
+import axios from "axios";
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -46,6 +47,29 @@ watch(
 const leaveImpersonation = () => {
     router.post(route("admin.impersonate.leave"));
 };
+
+const cartCount = ref(0);
+
+// Fetch initial count
+onMounted(async () => {
+    try {
+        const { data } = await axios.get(route("reporter.cart.count"));
+        cartCount.value = data.count;
+    } catch {}
+
+    // Listen for updates from anywhere in the app
+    window.addEventListener("cart-updated", onCartUpdated);
+});
+
+// React to the event
+function onCartUpdated(e) {
+    cartCount.value = e.detail?.count ?? 0;
+}
+
+// Clean up
+onBeforeUnmount(() => {
+    window.removeEventListener("cart-updated", onCartUpdated);
+});
 </script>
 
 <template>
@@ -254,6 +278,26 @@ const leaveImpersonation = () => {
                     Draft News
                 </Link>
 
+                <Link
+                    :href="route('reporter.orders.index')"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200"
+                    :class="
+                        isActive('reporter.orders.*')
+                            ? 'bg-green-50 text-green-700'
+                            : 'text-slate-100 hover:bg-white hover:text-slate-900'
+                    "
+                >
+                    <i
+                        class="fa-brands fa-jedi-order w-5 text-center"
+                        :class="
+                            isActive('reporter.orders.*')
+                                ? 'text-green-600'
+                                : 'text-slate-300'
+                        "
+                    ></i>
+                    Order History
+                </Link>
+
                 <div class="border-t border-slate-100 my-2 pt-2"></div>
 
                 <Link
@@ -334,13 +378,15 @@ const leaveImpersonation = () => {
                     </a>
                     <div class="border-l border-slate-200 pl-3 sm:pl-6">
                         <Link
+                            :href="route('reporter.cart.index')"
                             class="relative inline-flex items-center justify-center h-10 w-10 rounded-lg text-slate-600 hover:text-green-700 hover:bg-green-50 transition"
                         >
                             <i class="fa-solid fa-cart-shopping text-lg"></i>
                             <span
+                                v-if="cartCount > 0"
                                 class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white"
                             >
-                                0
+                                {{ cartCount }}
                             </span>
                         </Link>
                     </div>

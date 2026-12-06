@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { route } from "ziggy-js";
 import axios from "axios";
 import { ref, watch, onMounted } from "vue";
@@ -98,6 +99,7 @@ function imgUrl(path) {
 <template>
     <Head title="Inactive Reporters" />
     <Layout>
+        <Breadcrumb />
         <div>
             <!-- Header -->
             <div class="mb-6">

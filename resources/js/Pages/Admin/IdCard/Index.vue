@@ -2,6 +2,7 @@
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
 import TextInput from "@/Shared/TextInput.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { ref, nextTick } from "vue";
 import axios from "axios";
 import { route } from "ziggy-js";
@@ -90,6 +91,7 @@ async function downloadPdf() {
 
 <template>
     <Layout>
+        <Breadcrumb />
         <Head title="Admin — Reporter ID Card" />
 
         <div class="print:bg-white">

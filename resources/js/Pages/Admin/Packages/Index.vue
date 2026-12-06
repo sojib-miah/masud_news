@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { route } from "ziggy-js";
 import axios from "axios";
 import { ref, watch, onMounted, computed } from "vue";
@@ -246,6 +247,7 @@ function formatPrice(v) {
 <template>
     <Head title="Packages Management" />
     <Layout>
+        <Breadcrumb />
         <div class="font-robo">
             <div>
                 <!-- HEADER -->

@@ -474,7 +474,7 @@ watch(
                                         :src="
                                             c.product?.image
                                                 ? `/storage/${c.product.image}`
-                                                : '/placeholder.png'
+                                                : '/images/default.jpg'
                                         "
                                         @error="
                                             (e) =>

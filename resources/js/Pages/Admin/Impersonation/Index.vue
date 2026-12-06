@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { useForm } from "@inertiajs/vue3";
 import { route } from "ziggy-js";
 
@@ -19,6 +20,7 @@ const submit = () => {
 <template>
     <Head title="Impersonation Login Page" />
     <Layout>
+        <Breadcrumb />
         <div class="bg-white p-4 rounded-xl shadow border border-slate-200">
             <h3 class="font-bold text-slate-800 mb-3 text-sm">
                 ইউজার হিসেবে লগইন (Impersonate)

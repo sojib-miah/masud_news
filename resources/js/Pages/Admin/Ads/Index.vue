@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { route } from "ziggy-js";
 import axios from "axios";
 import { ref, watch, onMounted } from "vue";
@@ -212,6 +213,7 @@ async function doDelete() {
 <template>
     <Head title="Ads Management" />
     <Layout>
+        <Breadcrumb />
         <div>
             <!-- HEADER -->
             <div

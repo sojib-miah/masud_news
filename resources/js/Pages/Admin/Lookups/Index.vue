@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
+import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import { route } from "ziggy-js";
 import axios from "axios";
 import { ref, computed, watch, onMounted } from "vue";
@@ -434,6 +435,7 @@ function optionLabel(o) {
 <template>
     <Head title="Lookup CRUD" />
     <Layout>
+        <Breadcrumb />
         <div>
             <!-- HEADER -->
             <div class="mb-6">
