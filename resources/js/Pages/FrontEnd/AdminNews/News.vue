@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, router } from "@inertiajs/vue3";
+import { Head, Link, router, usePage } from "@inertiajs/vue3";
 import FlashMessage from "@/Shared/FlashMessage.vue";
 import Layout from "@/Shared/Layout.vue";
 import Breadcrumb from "@/Shared/Breadcrumb.vue";
@@ -14,7 +14,8 @@ const props = defineProps({
     draftCount: { type: Number, default: 0 },
     breakingCount: { type: Number, default: 0 },
 });
-
+const page = usePage();
+const isAdmin = computed(() => page.props.auth?.user?.is_admin || false);
 // Filter state
 const search = ref(props.filters?.search ?? "");
 const statusFilter = ref(props.filters?.status ?? "");
@@ -668,6 +669,7 @@ async function updateStatus(newStatus) {
                                             <i class="fa fa-edit text-xs"></i>
                                         </Link>
                                         <button
+                                            v-if="isAdmin"
                                             @click="deleteNews(item.id)"
                                             class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100 hover:scale-110 transition"
                                             title="Delete"
@@ -801,6 +803,13 @@ async function updateStatus(newStatus) {
                             </span>
 
                             <div class="flex items-center gap-2">
+                                <button
+                                    @click="openNewsModal(item)"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 text-slate-700 ring-1 ring-slate-200 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-200 transition"
+                                >
+                                    <i class="fa fa-eye text-[10px]"></i>
+                                    View
+                                </button>
                                 <Link
                                     :href="route('admin.news.edit', item.id)"
                                     class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 px-2.5 py-1.5 text-xs font-bold hover:bg-emerald-100 transition"
@@ -809,6 +818,7 @@ async function updateStatus(newStatus) {
                                     Edit
                                 </Link>
                                 <button
+                                    v-if="isAdmin"
                                     @click="deleteNews(item.id)"
                                     class="inline-flex items-center gap-1.5 rounded-lg bg-red-50 text-red-700 ring-1 ring-red-200 px-2.5 py-1.5 text-xs font-bold hover:bg-red-100 transition"
                                 >

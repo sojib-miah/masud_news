@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role,
                     'roles' => $user->roles->pluck('name'),
                     'unread' => $user->unreadNotifications()->count(),
+                    'is_admin' => $request->user()->hasRole('admin'),
                 ] : null,
                 'avatar' => $request->user()
                     ? Avatar::create($request->user()->name)->toBase64()

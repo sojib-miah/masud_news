@@ -32,7 +32,13 @@ class AdminNewsController extends Controller
         $status = $validated['status'] ?? '';
         $sort = $validated['sort'] ?? 'newest';
 
+        $user = Auth::user();
         $query = News::query();
+
+        // Admin hole sob news dekhte parbe, onno role hole nijer ta
+        if (!$user->hasRole('admin')) {
+            $query->where('created_by', $user->id);
+        }
 
         // Search by title
         if ($search !== '') {
@@ -84,6 +90,12 @@ class AdminNewsController extends Controller
 
         $news = $query->paginate(20)->withQueryString();
 
+        // Counter গুলোও রোল অনুযায়ী ফিল্টার করা হলো
+        $countQuery = News::query();
+        if (!$user->hasRole('admin')) {
+            $countQuery->where('created_by', $user->id);
+        }
+
         return Inertia::render('FrontEnd/AdminNews/News', [
             'news' => $news,
 
@@ -93,10 +105,10 @@ class AdminNewsController extends Controller
                 'sort' => $sort,
             ],
 
-            // Overall counts, not filtered counts
-            'publishedCount' => News::where('status', 1)->count(),
-            'draftCount' => News::where('status', 0)->count(),
-            'breakingCount' => News::where('breaking', 1)->count(),
+            // Overall counts, not filtered counts (Role-aware)
+            'publishedCount' => (clone $countQuery)->where('status', 1)->count(),
+            'draftCount' => (clone $countQuery)->where('status', 0)->count(),
+            'breakingCount' => (clone $countQuery)->where('breaking', 1)->count(),
         ]);
     }
 
