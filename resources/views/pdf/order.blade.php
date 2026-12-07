@@ -121,7 +121,7 @@
             <td width="50%" valign="top" class="text-right">
 
                 <div class="company-name">
-                    AvnewsBD
+                    BANGLADESH NEWS TODAY
                 </div>
 
                 <p>Motijil, Dhaka, Bangladesh</p>
@@ -270,7 +270,7 @@
 
     <!-- FOOTER -->
     <div class="footer">
-        Thank you for your order from AvnewsBD.
+        Thank you for your order from BANGLADESH NEWS TODAY.
     </div>
 
 </body>

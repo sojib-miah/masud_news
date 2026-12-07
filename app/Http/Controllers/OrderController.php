@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Shop;
 use App\Models\StockMoney;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -314,5 +315,28 @@ class OrderController extends Controller
     {
         $order->delete();
         return back()->with('status', 'Order deleted');
+    }
+
+    public function invoice(Order $order)
+    {
+        $order->load(['items.product', 'shop', 'user']);
+
+        // যেহেতু আমরা Vue তে যদি প্রিন্ট করি, তবে এটি HTML হিসেবে ওপেন হবে
+        return Inertia::render('Admin/Order/Invoice', [
+            'order' => $order,
+        ]);
+    }
+
+    public function invoiceDownload(Order $order)
+    {
+        $order->load(['items.product', 'shop', 'user']);
+
+        // PDF জেনারেট করা (DomPDF ব্যবহার করে)
+        $pdf = Pdf::loadView('invoices.pathock-order', [
+            'order' => $order,
+            'generatedAt' => now(),
+        ])->setPaper('a4');
+
+        return $pdf->download('invoice-' . $order->id . '.pdf');
     }
 }

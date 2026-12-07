@@ -3,13 +3,12 @@
 namespace App\Services;
 
 use App\Models\ReporterOrder;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Mpdf\Mpdf;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 
 class InvoiceService
 {
-    /**
-     * Build the invoice view data.
-     */
     public function data(ReporterOrder $order): array
     {
         $order->load(['items.package.images', 'shop', 'user:id,name,phone,email']);
@@ -26,36 +25,47 @@ class InvoiceService
         ];
     }
 
-    /**
-     * Stream the invoice as a downloadable PDF.
-     */
     public function download(ReporterOrder $order)
     {
-        $pdf = Pdf::loadView('invoices.reporter-order', $this->data($order))
-            ->setPaper('a4')
-            ->setOption([
-                'isRemoteEnabled' => true,
-                'isHtml5ParserEnabled' => true,
-                'defaultFont' => 'DejaVu Sans',   // supports Bangla better than Helvetica
-            ]);
-
-        return $pdf->download('invoice-' . $order->order_number . '.pdf');
+        $mpdf = $this->makeMpdf();
+        $mpdf->WriteHTML(view('invoices.reporter-order', $this->data($order))->render());
+        return $mpdf->Output('invoice-' . $order->order_number . '.pdf', 'D'); // D = Download
     }
 
-    /**
-     * Stream the invoice for inline display (browser PDF viewer).
-     */
     public function stream(ReporterOrder $order)
     {
-        $pdf = Pdf::loadView('invoices.reporter-order', $this->data($order))
-            ->setPaper('a4')
-            ->setOption([
-                'isRemoteEnabled' => true,
-                'isHtml5ParserEnabled' => true,
-                'defaultFont' => 'DejaVu Sans',
-            ]);
+        $mpdf = $this->makeMpdf();
+        $mpdf->WriteHTML(view('invoices.reporter-order', $this->data($order))->render());
+        return $mpdf->Output('invoice-' . $order->order_number . '.pdf', 'I'); // I = Inline (Browser)
+    }
 
-        return $pdf->stream('invoice-' . $order->order_number . '.pdf');
+    private function makeMpdf(): Mpdf
+    {
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $fontDirs = $defaultConfig['fontDir'];
+
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $fontData = $defaultFontConfig['fontdata'];
+
+        // mPDF কনফিগারেশন
+        return new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'fontDir' => array_merge($fontDirs, [
+                storage_path('fonts'), // আপনার কাস্টম ফন্টের ডিরেক্টরি
+            ]),
+            'fontdata' => $fontData + [
+                'notosansbengali' => [
+                    'R' => 'NotoSansBengali-Regular.ttf',
+                    'B' => 'NotoSansBengali-Bold.ttf',
+                ],
+            ],
+            'default_font' => 'notosansbengali',
+            'margin_left' => 15,
+            'margin_right' => 15,
+            'margin_top' => 15,
+            'margin_bottom' => 15,
+        ]);
     }
 
     private function statusLabel(string $status): string

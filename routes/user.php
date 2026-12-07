@@ -15,6 +15,7 @@ use App\Http\Controllers\FrontEnd\ReporterOrderController;
 use App\Http\Controllers\FrontEnd\TermesController;
 use App\Http\Controllers\FrontEnd\VideoController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PathockController;
 use Illuminate\Support\Facades\Route;
 
@@ -108,4 +109,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::patch('/reporter-orders/{reporterOrder}/status', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'updateStatus'])->name('reporter-orders.updateStatus');
     Route::get('/reporter-orders/{reporterOrder}/invoice', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'invoice'])->name('reporter-orders.invoice');
     Route::get('/reporter-orders/{reporterOrder}/invoice/download', [\App\Http\Controllers\Admin\ReporterOrderController::class, 'invoiceDownload'])->name('reporter-orders.invoice.download');
+
+    // pathock order invoice routs 
+    Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+    Route::get('/orders/{order}/invoice/download', [OrderController::class, 'invoiceDownload'])->name('orders.invoice.download');
 });

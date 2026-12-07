@@ -419,11 +419,10 @@ const modalSubtotal = computed(() => {
                                 >
                                     <button
                                         @click="openModal(o)"
-                                        class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 text-blue-700 ring-1 ring-blue-200 px-2.5 py-1.5 text-xs font-bold hover:bg-blue-100 hover:scale-105 transition"
+                                        class="h-8 w-8 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 text-blue-700 ring-1 ring-blue-200 px-2.5 py-1.5 text-xs font-bold hover:bg-blue-100 hover:scale-105 transition"
                                         title="View"
                                     >
                                         <i class="fa fa-eye text-[10px]"></i>
-                                        View
                                     </button>
                                     <button
                                         @click="deleteOrder(o)"
@@ -432,6 +431,18 @@ const modalSubtotal = computed(() => {
                                     >
                                         <i class="fa fa-trash text-xs"></i>
                                     </button>
+                                    <a
+                                        :href="
+                                            route('admin.orders.invoice', o.id)
+                                        "
+                                        target="_blank"
+                                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 hover:bg-emerald-100 hover:scale-110 transition"
+                                        title="View Invoice"
+                                    >
+                                        <i
+                                            class="fa fa-file-invoice text-xs"
+                                        ></i>
+                                    </a>
                                 </div>
                             </td>
                         </tr>
@@ -583,23 +594,28 @@ const modalSubtotal = computed(() => {
                     </div>
                 </div>
 
-                <!-- Actions -->
+                <!-- Actions (Mobile) -->
                 <div
-                    class="grid grid-cols-2 border-t border-slate-100 divide-x divide-slate-100"
+                    class="grid grid-cols-3 border-t border-slate-100 divide-x divide-slate-100"
                 >
                     <button
                         @click="openModal(o)"
                         class="inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-50 transition"
                     >
-                        <i class="fa fa-eye text-[10px]"></i>
-                        View Details
+                        <i class="fa fa-eye text-[10px]"></i> View
                     </button>
+                    <a
+                        :href="route('admin.orders.invoice', o.id)"
+                        target="_blank"
+                        class="inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition"
+                    >
+                        <i class="fa fa-file-invoice text-[10px]"></i> Invoice
+                    </a>
                     <button
                         @click="deleteOrder(o)"
                         class="inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition"
                     >
-                        <i class="fa fa-trash text-[10px]"></i>
-                        Delete
+                        <i class="fa fa-trash text-[10px]"></i> Delete
                     </button>
                 </div>
             </div>
