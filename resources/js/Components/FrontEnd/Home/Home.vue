@@ -17,20 +17,22 @@ defineProps({
     rajcategories: Array,
     techCategories: Array,
     subCategories: Array,
-    sompadokiyos: Array,
+    sompadokiyos: Array, // ধর্ম
     subCategory: Object,
     mainCategories: Array,
     sarades: Object,
     bivag: Object,
     video: Array,
     allNews: Array,
+    videos: Array,
+    dhormos: Array,
 });
 </script>
 
 <template>
     <div>
         <LazySection section="video">
-            <Video :video="video" />
+            <Video :video="video" :videos="videos" />
         </LazySection>
 
         <LazySection section="national">
@@ -50,7 +52,8 @@ defineProps({
         </LazySection>
 
         <LazySection section="sompadokio">
-            <Sompadokio :sompadokiyos="sompadokiyos" />
+            <!-- ধর্ম  -->
+            <Sompadokio :sompadokiyos="sompadokiyos" :dhormos="dhormos" />
         </LazySection>
 
         <LazySection section="agriculture">

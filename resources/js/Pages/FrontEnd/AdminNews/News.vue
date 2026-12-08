@@ -1330,12 +1330,12 @@ async function updateStatus(newStatus) {
                                                 {{
                                                     newsDetails.user
                                                         ? newsDetails.user
-                                                        : `User #${newsDetails.created_by}`
+                                                        : `Id #${newsDetails.created_by}`
                                                 }}
                                                 | Phone :
                                                 {{
                                                     newsDetails.phone ??
-                                                    `Phone #${newsDetails.created_by}`
+                                                    `Id #${newsDetails.created_by}`
                                                 }}
                                             </p>
                                         </div>

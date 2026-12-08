@@ -166,9 +166,15 @@ class UserController extends Controller
             ->get();
 
         $video = Video::query()
-            ->select('id', 'link')
+            ->select('id', 'link', 'title')
             ->latest('created_at')
             ->limit(1)
+            ->get();
+
+        $videos = Video::query()
+            ->select('id', 'link', 'title')
+            ->latest('created_at')
+            ->limit(10)
             ->get();
 
         $homeCategories = Category::query()
@@ -204,10 +210,16 @@ class UserController extends Controller
 
         $sompadokiyos = SubCategory::query()
             ->select('id', 'category_id', 'name', 'slug')
-            ->whereIn('slug', ['smpadkeez', 'orthneeti'])
+            ->whereIn('slug', ['orthneeti'])
             ->with('category:id,name,slug')
             ->get();
         $loadSubCategoryNews($sompadokiyos, 6);
+
+        $dhormos = Category::query()
+            ->select('id', 'name', 'slug')
+            ->whereIn('slug', ['dhrm'])
+            ->get();
+        $loadCategoryNews($dhormos, 6);
 
         $subCategory = SubCategory::query()
             ->select('id', 'category_id', 'name', 'slug')
@@ -243,7 +255,7 @@ class UserController extends Controller
             ])
             ->published()
             ->latest('created_at')
-            ->limit(50)
+            ->limit(100)
             ->get();
 
         return Inertia::render('Home', [
@@ -259,6 +271,8 @@ class UserController extends Controller
             'bivag' => $bivag,
             'allNews' => $allNews,
             'video' => $video,
+            'videos' => $videos,
+            'dhormos' => $dhormos,
         ]);
     }
 

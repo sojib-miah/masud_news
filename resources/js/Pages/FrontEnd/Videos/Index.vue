@@ -40,6 +40,14 @@ const embedUrl = computed(() => {
     const id = extractYoutubeId(active.value?.link);
     return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
 });
+
+function truncate(text, words = 20) {
+    if (!text) return "";
+    const parts = text.split(" ");
+    return parts.length > words
+        ? parts.slice(0, words).join(" ") + "..."
+        : text;
+}
 </script>
 
 <template>
@@ -85,9 +93,9 @@ const embedUrl = computed(() => {
                             </span>
                         </div>
                         <div class="card-foot">
-                            <span class="card-label">
-                                <i class="fa-brands fa-youtube"></i>
-                                ভিডিও
+                            <span class="card-label leading-5 text-justify">
+                                <i class="fa-brands fa-youtube mt-1"></i>
+                                <span>{{ truncate(v.title) }}</span>
                             </span>
                         </div>
                     </article>
@@ -300,7 +308,7 @@ const embedUrl = computed(() => {
 }
 .card-label {
     display: inline-flex;
-    align-items: center;
+    /* align-items: center; */
     gap: 6px;
     font-size: 0.76rem;
     font-weight: 700;

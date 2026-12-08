@@ -19,12 +19,14 @@ const search = ref(props.search || "");
 
 const form = useForm({
     id: null,
+    title: "",
     link: "",
 });
 
 function editVideo(video) {
     selectedVideo.value = video;
     form.id = video.id;
+    form.title = video.title || "";
     form.link = video.link;
 
     // Scroll form into view on mobile
@@ -246,6 +248,11 @@ function globalIndex(i) {
                                     <th
                                         class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500"
                                     >
+                                        Title
+                                    </th>
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500"
+                                    >
                                         Video Link
                                     </th>
                                     <th
@@ -265,6 +272,11 @@ function globalIndex(i) {
                                         class="px-4 py-3 text-sm font-semibold text-slate-600"
                                     >
                                         {{ globalIndex(i) }}
+                                    </td>
+                                    <td
+                                        class="px-4 py-3 text-sm text-slate-700 font-semibold"
+                                    >
+                                        {{ video.title || "N/A" }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <a
@@ -339,6 +351,11 @@ function globalIndex(i) {
                                     </button>
                                 </div>
                             </div>
+                            <p
+                                class="text-sm font-bold text-slate-800 line-clamp-1 mb-1"
+                            >
+                                {{ video.title || "N/A" }}
+                            </p>
                             <a
                                 :href="video.link"
                                 target="_blank"
@@ -438,6 +455,23 @@ function globalIndex(i) {
                                 class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
                             >
                                 <i
+                                    class="fa-solid fa-heading text-red-600 mr-1"
+                                ></i>
+                                Video Title
+                            </label>
+                            <TextInput
+                                id="title"
+                                v-model="form.title"
+                                :error="form.errors.title"
+                                placeholder="Enter video title..."
+                                @input="form.errors.title = null"
+                            />
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                            >
+                                <i
                                     class="fa-brands fa-youtube text-red-600 mr-1"
                                 ></i>
                                 Video Link
@@ -460,6 +494,11 @@ function globalIndex(i) {
                                 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1"
                             >
                                 Currently Editing
+                            </p>
+                            <p
+                                class="text-sm font-semibold text-slate-800 mb-1"
+                            >
+                                {{ selectedVideo.title }}
                             </p>
                             <a
                                 :href="selectedVideo.link"

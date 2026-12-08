@@ -7,6 +7,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    dhormos: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 // ---------- Safe helpers ----------
@@ -35,37 +39,59 @@ function truncate(text, words = 10) {
         ? parts.slice(0, words).join(" ") + "..."
         : text;
 }
-// Build sub-category URL safely
-function subLink(category) {
-    if (!category?.category?.slug || !category?.slug) return "#";
-    return route("all.news", {
-        category: category.category.slug,
-        subcategory: category.slug,
-    });
+
+// Build sub-category or category URL safely
+function navLink(item) {
+    if (item?.category?.slug && item?.slug) {
+        // For SubCategory (sompadokiyos)
+        return route("all.news", {
+            category: item.category.slug,
+            subcategory: item.slug,
+        });
+    }
+    if (item?.slug) {
+        // For Category (dhormos)
+        return route("all.news", { category: item.slug });
+    }
+    return "#";
 }
 </script>
 
 <template>
-    <section class="editorial-section py-6 sm:py-8">
+    <section class="py-6 sm:py-8 bg-slate-50 font-robo">
         <div class="container mx-auto px-3 sm:px-4 lg:px-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+                <!-- ==========================================
+                     LEFT SIDE: DHORMOS (ধর্ম)
+                     ========================================== -->
                 <article
-                    v-for="category in sompadokiyos"
-                    :key="category.id"
-                    class="editorial-card"
+                    v-for="category in dhormos"
+                    :key="'dhormo-' + category.id"
+                    class="relative flex flex-col h-full bg-white rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden hover:shadow-[0_4px_12px_rgba(0,0,0,0.06),0_16px_36px_rgba(0,147,12,0.1)] hover:-translate-y-0.5 transition-all duration-300"
                 >
-                    <!-- ==================== HEADER ==================== -->
-                    <header class="editorial-header">
-                        <div class="header-icon">
-                            <i class="fa-solid fa-feather-pointed"></i>
+                    <!-- Subtle Left Accent Bar -->
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-green-600 to-green-400 opacity-85"
+                    ></div>
+
+                    <!-- Header -->
+                    <header
+                        class="flex items-center gap-2.5 p-3 sm:p-4 bg-white border-b-2 border-green-600"
+                    >
+                        <div
+                            class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-green-600 to-green-500 text-white text-sm shadow-md shrink-0"
+                        >
+                            <i class="fa-solid fa-mosque"></i>
                         </div>
-                        <Link :href="subLink(category)" class="editorial-title">
+                        <Link
+                            :href="navLink(category)"
+                            class="flex-1 min-w-0 text-slate-900 font-bold text-base sm:text-lg truncate hover:text-green-600 transition-colors"
+                        >
                             {{ category.name }}
                         </Link>
                         <Link
-                            :href="subLink(category)"
-                            class="editorial-more"
-                            aria-label="View all"
+                            :href="navLink(category)"
+                            class="inline-flex items-center gap-1 text-green-700 bg-green-50 border border-green-200 text-xs font-semibold px-2.5 py-1 rounded-full hover:bg-green-100 hover:gap-1.5 transition-all shrink-0"
                         >
                             সব দেখুন
                             <i
@@ -74,21 +100,23 @@ function subLink(category) {
                         </Link>
                     </header>
 
-                    <!-- ==================== BODY ==================== -->
-                    <div class="editorial-body">
-                        <!-- FEATURED (first news) -->
+                    <!-- Body -->
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 flex-1"
+                    >
+                        <!-- Featured (First News) -->
                         <div
                             v-if="category.news && category.news.length > 0"
-                            class="featured-col"
+                            class="flex flex-col"
                         >
                             <Link
                                 :href="
                                     route('news.details', category.news[0].slug)
                                 "
-                                class="featured-img-wrap"
+                                class="relative block w-full aspect-[16/10] rounded-lg overflow-hidden bg-slate-200 group isolate"
                             >
                                 <img
-                                    class="featured-img"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     :src="imgUrl(category.news[0].image)"
                                     :alt="category.news[0].title"
                                     loading="lazy"
@@ -98,14 +126,20 @@ function subLink(category) {
                                                 '/images/default.jpg')
                                     "
                                 />
-                                <span class="featured-overlay"></span>
-                                <span class="featured-badge">
-                                    <i class="fa-solid fa-quote-left"></i>
+                                <span
+                                    class="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                                ></span>
+                                <span
+                                    class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-600/90 backdrop-blur-sm text-white text-[0.7rem] font-bold rounded-full shadow-lg"
+                                >
+                                    <i
+                                        class="fa-solid fa-quote-left text-[0.6rem]"
+                                    ></i>
                                     {{ category.name }}
                                 </span>
                             </Link>
 
-                            <div class="featured-body">
+                            <div class="flex flex-col gap-1.5 pt-2.5">
                                 <Link
                                     :href="
                                         route(
@@ -113,12 +147,13 @@ function subLink(category) {
                                             category.news[0].slug,
                                         )
                                     "
-                                    class="featured-title"
+                                    class="text-slate-900 font-bold text-sm sm:text-base leading-snug line-clamp-2 hover:text-green-600 transition-colors"
                                 >
                                     {{ truncate(category.news[0].title, 12) }}
                                 </Link>
-
-                                <p class="featured-desc">
+                                <p
+                                    class="text-slate-600 text-[0.83rem] leading-relaxed line-clamp-3 italic m-0"
+                                >
                                     {{
                                         descCut(
                                             category.news[0].description,
@@ -126,7 +161,6 @@ function subLink(category) {
                                         )
                                     }}
                                 </p>
-
                                 <Link
                                     :href="
                                         route(
@@ -134,7 +168,7 @@ function subLink(category) {
                                             category.news[0].slug,
                                         )
                                     "
-                                    class="read-more"
+                                    class="inline-flex items-center gap-1 text-green-600 text-xs font-semibold hover:gap-2 transition-all mt-1"
                                 >
                                     আরও পড়ুন
                                     <i
@@ -144,23 +178,32 @@ function subLink(category) {
                             </div>
                         </div>
 
-                        <!-- Empty featured state -->
-                        <div v-else class="featured-empty">
-                            <i class="fa-regular fa-file-lines"></i>
-                            <p>কোনো সংবাদ নেই</p>
+                        <!-- Empty State -->
+                        <div
+                            v-else
+                            class="flex flex-col items-center justify-center gap-2 py-8 px-3 border border-dashed border-slate-200 rounded-lg bg-slate-50 min-h-[180px]"
+                        >
+                            <i
+                                class="fa-regular fa-file-lines text-3xl text-slate-400 opacity-60"
+                            ></i>
+                            <p class="text-sm text-slate-500 m-0">
+                                কোনো সংবাদ নেই
+                            </p>
                         </div>
 
-                        <!-- LIST (remaining news) -->
-                        <div class="list-col">
+                        <!-- List (Remaining News) -->
+                        <div class="flex flex-col gap-1">
                             <Link
                                 v-for="post in category.news?.slice(1, 5) ?? []"
                                 :key="post.id"
                                 :href="route('news.details', post.slug)"
-                                class="list-item"
+                                class="flex items-start gap-2.5 py-2 border-b border-dashed border-slate-200 last:border-0 rounded hover:bg-green-50 transition-colors group"
                             >
-                                <div class="list-thumb-wrap">
+                                <div
+                                    class="shrink-0 w-[72px] h-[54px] sm:w-[82px] sm:h-[60px] rounded-md overflow-hidden bg-slate-200"
+                                >
                                     <img
-                                        class="list-thumb"
+                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                         :src="imgUrl(post.image)"
                                         :alt="post.title"
                                         loading="lazy"
@@ -171,8 +214,9 @@ function subLink(category) {
                                         "
                                     />
                                 </div>
-
-                                <p class="list-title">
+                                <p
+                                    class="flex-1 text-[0.83rem] sm:text-[0.86rem] font-medium text-slate-800 leading-snug line-clamp-3 m-0 transition-colors group-hover:text-green-700 pt-0.5"
+                                >
                                     {{ truncate(post.title, 9) }}
                                 </p>
                             </Link>
@@ -180,17 +224,210 @@ function subLink(category) {
                             <!-- Empty list state -->
                             <div
                                 v-if="(category.news?.length ?? 0) <= 1"
-                                class="list-empty"
+                                class="flex flex-col items-center justify-center gap-1.5 py-5 px-2 border border-dashed border-slate-200 rounded-lg bg-slate-50"
                             >
-                                <i class="fa-regular fa-file-lines"></i>
-                                <p>আরও সংবাদ নেই</p>
+                                <i
+                                    class="fa-regular fa-file-lines text-2xl text-slate-400 opacity-60"
+                                ></i>
+                                <p class="text-xs text-slate-500 m-0">
+                                    আরও সংবাদ নেই
+                                </p>
                             </div>
 
                             <!-- Footer link -->
-                            <div class="list-footer">
+                            <div class="flex justify-end mt-auto pt-2">
                                 <Link
-                                    :href="subLink(category)"
-                                    class="read-more"
+                                    :href="navLink(category)"
+                                    class="inline-flex items-center gap-1 text-green-600 text-[0.8rem] font-semibold hover:text-green-700 hover:gap-1.5 transition-all whitespace-nowrap"
+                                >
+                                    আরো {{ category.name }}
+                                    <i
+                                        class="fa-solid fa-angles-right text-[0.65rem]"
+                                    ></i>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- ==========================================
+                     RIGHT SIDE: SOMPADOKIYOS (সম্পাদকীয়)
+                     ========================================== -->
+                <article
+                    v-for="category in sompadokiyos"
+                    :key="'sompadokiyo-' + category.id"
+                    class="relative flex flex-col h-full bg-white rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden hover:shadow-[0_4px_12px_rgba(0,0,0,0.06),0_16px_36px_rgba(0,147,12,0.1)] hover:-translate-y-0.5 transition-all duration-300"
+                >
+                    <!-- Subtle Left Accent Bar -->
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-green-600 to-green-400 opacity-85"
+                    ></div>
+
+                    <!-- Header -->
+                    <header
+                        class="flex items-center gap-2.5 p-3 sm:p-4 bg-white border-b-2 border-green-600"
+                    >
+                        <div
+                            class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-green-600 to-green-500 text-white text-sm shadow-md shrink-0"
+                        >
+                            <i class="fa-solid fa-feather-pointed"></i>
+                        </div>
+                        <Link
+                            :href="navLink(category)"
+                            class="flex-1 min-w-0 text-slate-900 font-bold text-base sm:text-lg truncate hover:text-green-600 transition-colors"
+                        >
+                            {{ category.name }}
+                        </Link>
+                        <Link
+                            :href="navLink(category)"
+                            class="inline-flex items-center gap-1 text-green-700 bg-green-50 border border-green-200 text-xs font-semibold px-2.5 py-1 rounded-full hover:bg-green-100 hover:gap-1.5 transition-all shrink-0"
+                        >
+                            সব দেখুন
+                            <i
+                                class="fa-solid fa-arrow-right text-[0.7rem]"
+                            ></i>
+                        </Link>
+                    </header>
+
+                    <!-- Body -->
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 flex-1"
+                    >
+                        <!-- Featured (First News) -->
+                        <div
+                            v-if="category.news && category.news.length > 0"
+                            class="flex flex-col"
+                        >
+                            <Link
+                                :href="
+                                    route('news.details', category.news[0].slug)
+                                "
+                                class="relative block w-full aspect-[16/10] rounded-lg overflow-hidden bg-slate-200 group isolate"
+                            >
+                                <img
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    :src="imgUrl(category.news[0].image)"
+                                    :alt="category.news[0].title"
+                                    loading="lazy"
+                                    @error="
+                                        (e) =>
+                                            (e.target.src =
+                                                '/images/default.jpg')
+                                    "
+                                />
+                                <span
+                                    class="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                                ></span>
+                                <span
+                                    class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-600/90 backdrop-blur-sm text-white text-[0.7rem] font-bold rounded-full shadow-lg"
+                                >
+                                    <i
+                                        class="fa-solid fa-quote-left text-[0.6rem]"
+                                    ></i>
+                                    {{ category.name }}
+                                </span>
+                            </Link>
+
+                            <div class="flex flex-col gap-1.5 pt-2.5">
+                                <Link
+                                    :href="
+                                        route(
+                                            'news.details',
+                                            category.news[0].slug,
+                                        )
+                                    "
+                                    class="text-slate-900 font-bold text-sm sm:text-base leading-snug line-clamp-2 hover:text-green-600 transition-colors"
+                                >
+                                    {{ truncate(category.news[0].title, 12) }}
+                                </Link>
+                                <p
+                                    class="text-slate-600 text-[0.83rem] leading-relaxed line-clamp-3 italic m-0"
+                                >
+                                    {{
+                                        descCut(
+                                            category.news[0].description,
+                                            130,
+                                        )
+                                    }}
+                                </p>
+                                <Link
+                                    :href="
+                                        route(
+                                            'news.details',
+                                            category.news[0].slug,
+                                        )
+                                    "
+                                    class="inline-flex items-center gap-1 text-green-600 text-xs font-semibold hover:gap-2 transition-all mt-1"
+                                >
+                                    আরও পড়ুন
+                                    <i
+                                        class="fa-solid fa-angle-right text-[0.7rem]"
+                                    ></i>
+                                </Link>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div
+                            v-else
+                            class="flex flex-col items-center justify-center gap-2 py-8 px-3 border border-dashed border-slate-200 rounded-lg bg-slate-50 min-h-[180px]"
+                        >
+                            <i
+                                class="fa-regular fa-file-lines text-3xl text-slate-400 opacity-60"
+                            ></i>
+                            <p class="text-sm text-slate-500 m-0">
+                                কোনো সংবাদ নেই
+                            </p>
+                        </div>
+
+                        <!-- List (Remaining News) -->
+                        <div class="flex flex-col gap-1">
+                            <Link
+                                v-for="post in category.news?.slice(1, 5) ?? []"
+                                :key="post.id"
+                                :href="route('news.details', post.slug)"
+                                class="flex items-start gap-2.5 py-2 border-b border-dashed border-slate-200 last:border-0 rounded hover:bg-green-50 transition-colors group"
+                            >
+                                <div
+                                    class="shrink-0 w-[72px] h-[54px] sm:w-[82px] sm:h-[60px] rounded-md overflow-hidden bg-slate-200"
+                                >
+                                    <img
+                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        :src="imgUrl(post.image)"
+                                        :alt="post.title"
+                                        loading="lazy"
+                                        @error="
+                                            (e) =>
+                                                (e.target.src =
+                                                    '/images/default.jpg')
+                                        "
+                                    />
+                                </div>
+                                <p
+                                    class="flex-1 text-[0.83rem] sm:text-[0.86rem] font-medium text-slate-800 leading-snug line-clamp-3 m-0 transition-colors group-hover:text-green-700 pt-0.5"
+                                >
+                                    {{ truncate(post.title, 9) }}
+                                </p>
+                            </Link>
+
+                            <!-- Empty list state -->
+                            <div
+                                v-if="(category.news?.length ?? 0) <= 1"
+                                class="flex flex-col items-center justify-center gap-1.5 py-5 px-2 border border-dashed border-slate-200 rounded-lg bg-slate-50"
+                            >
+                                <i
+                                    class="fa-regular fa-file-lines text-2xl text-slate-400 opacity-60"
+                                ></i>
+                                <p class="text-xs text-slate-500 m-0">
+                                    আরও সংবাদ নেই
+                                </p>
+                            </div>
+
+                            <!-- Footer link -->
+                            <div class="flex justify-end mt-auto pt-2">
+                                <Link
+                                    :href="navLink(category)"
+                                    class="inline-flex items-center gap-1 text-green-600 text-[0.8rem] font-semibold hover:text-green-700 hover:gap-1.5 transition-all whitespace-nowrap"
                                 >
                                     আরো {{ category.name }}
                                     <i
@@ -205,507 +442,3 @@ function subLink(category) {
         </div>
     </section>
 </template>
-
-<style scoped>
-/* ==================== SECTION ==================== */
-.editorial-section {
-    background: #f8fafc;
-}
-
-/* ==================== CARD ==================== */
-.editorial-card {
-    background: #ffffff;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.05),
-        0 8px 24px rgba(0, 0, 0, 0.06);
-    display: flex;
-    flex-direction: column;
-    transition:
-        box-shadow 0.3s ease,
-        transform 0.3s ease;
-    height: 100%;
-    position: relative;
-}
-
-/* Subtle left accent bar */
-.editorial-card::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, #00930c, #8aff90);
-    opacity: 0.85;
-    pointer-events: none;
-}
-
-.editorial-card:hover {
-    box-shadow:
-        0 4px 12px rgba(0, 0, 0, 0.06),
-        0 16px 36px rgba(0, 147, 12, 0.1);
-    transform: translateY(-2px);
-}
-
-/* ==================== HEADER ==================== */
-.editorial-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    background: #ffffff;
-    border-bottom: 2px solid #00930c;
-    position: relative;
-}
-
-.header-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #00930c, #00b515);
-    color: #fff;
-    font-size: 13px;
-    flex-shrink: 0;
-    box-shadow: 0 2px 6px rgba(0, 147, 12, 0.25);
-}
-
-.editorial-title {
-    flex: 1;
-    min-width: 0;
-    color: #0f172a;
-    font-weight: 700;
-    font-size: 1.05rem;
-    line-height: 1.2;
-    letter-spacing: 0.2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: color 0.2s;
-}
-
-.editorial-title:hover {
-    color: #00930c;
-}
-
-@media (min-width: 640px) {
-    .editorial-header {
-        padding: 14px 18px;
-    }
-    .editorial-title {
-        font-size: 1.15rem;
-    }
-    .header-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-    }
-}
-
-.editorial-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: #00930c;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    font-size: 0.78rem;
-    font-weight: 600;
-    white-space: nowrap;
-    padding: 4px 10px;
-    border-radius: 999px;
-    transition:
-        background 0.2s,
-        color 0.2s,
-        gap 0.2s;
-    flex-shrink: 0;
-}
-
-.editorial-more:hover {
-    background: #dcfce7;
-    color: #006b09;
-    gap: 7px;
-}
-
-/* ==================== BODY ==================== */
-.editorial-body {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 14px;
-    flex: 1;
-}
-
-@media (min-width: 480px) {
-    .editorial-body {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-/* ==================== FEATURED ==================== */
-.featured-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.featured-img-wrap {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #e2e8f0;
-    position: relative;
-    isolation: isolate;
-}
-
-.featured-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.5s ease;
-}
-
-.featured-img-wrap:hover .featured-img {
-    transform: scale(1.06);
-}
-
-.featured-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        transparent 55%,
-        rgba(0, 0, 0, 0.35) 100%
-    );
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-}
-
-.featured-img-wrap:hover .featured-overlay {
-    opacity: 1;
-}
-
-.featured-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    background: rgba(0, 147, 12, 0.92);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    border-radius: 999px;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.featured-badge i {
-    font-size: 0.68rem;
-    opacity: 0.9;
-}
-
-.featured-body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 10px;
-}
-
-.featured-title {
-    color: #0f172a;
-    font-weight: 700;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    transition: color 0.2s;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.featured-title:hover {
-    color: #00930c;
-}
-
-@media (min-width: 640px) {
-    .featured-title {
-        font-size: 1rem;
-    }
-}
-
-@media (min-width: 1024px) {
-    .featured-title {
-        font-size: 1.05rem;
-    }
-}
-
-.featured-desc {
-    color: #475569;
-    font-size: 0.83rem;
-    line-height: 1.6;
-    text-align: justify;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin: 0;
-    font-style: italic;
-}
-
-@media (min-width: 640px) {
-    .featured-desc {
-        font-size: 0.86rem;
-    }
-}
-
-/* Featured empty */
-.featured-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 30px 12px;
-    color: #94a3b8;
-    border: 1px dashed #e2e8f0;
-    border-radius: 10px;
-    min-height: 180px;
-    background: #f8fafc;
-}
-
-.featured-empty i {
-    font-size: 28px;
-    opacity: 0.55;
-}
-
-.featured-empty p {
-    font-size: 0.82rem;
-    margin: 0;
-}
-
-/* ==================== LIST ==================== */
-.list-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.list-item {
-    display: flex;
-    gap: 10px;
-    padding: 8px 4px;
-    align-items: flex-start;
-    text-decoration: none;
-    border-bottom: 1px dashed #e2e8f0;
-    border-radius: 4px;
-    transition: background 0.15s;
-}
-
-.list-item:first-child {
-    padding-top: 0;
-}
-
-.list-item:last-of-type {
-    border-bottom: none;
-}
-
-.list-item:hover {
-    background: #f0fdf4;
-}
-
-.list-item:hover .list-title {
-    color: #00930c;
-}
-
-.list-thumb-wrap {
-    flex-shrink: 0;
-    width: 72px;
-    height: 54px;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #e2e8f0;
-}
-
-@media (min-width: 640px) {
-    .list-thumb-wrap {
-        width: 82px;
-        height: 60px;
-    }
-}
-
-@media (min-width: 1024px) {
-    .list-thumb-wrap {
-        width: 90px;
-        height: 66px;
-    }
-}
-
-.list-thumb {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
-}
-
-.list-item:hover .list-thumb {
-    transform: scale(1.08);
-}
-
-.list-title {
-    flex: 1;
-    color: #1e293b;
-    font-size: 0.83rem;
-    line-height: 1.6;
-    font-weight: 500;
-    transition: color 0.2s;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    padding-top: 2px;
-    margin: 0;
-}
-
-@media (min-width: 640px) {
-    .list-title {
-        font-size: 0.86rem;
-    }
-}
-
-/* ==================== EMPTY LIST ==================== */
-.list-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 18px 8px;
-    color: #94a3b8;
-    border: 1px dashed #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
-}
-
-.list-empty i {
-    font-size: 22px;
-    opacity: 0.6;
-}
-
-.list-empty p {
-    font-size: 0.78rem;
-    margin: 0;
-}
-
-/* ==================== FOOTER LINK ==================== */
-.list-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: auto;
-    padding-top: 8px;
-}
-
-.read-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: #00930c;
-    font-size: 0.8rem;
-    font-weight: 600;
-    transition:
-        gap 0.2s,
-        color 0.2s;
-    white-space: nowrap;
-}
-
-.read-more:hover {
-    color: #006b09;
-    gap: 7px;
-}
-
-/* ==================== SMALL PHONES ==================== */
-@media (max-width: 360px) {
-    .editorial-header {
-        padding: 10px 12px;
-        gap: 8px;
-    }
-    .editorial-title {
-        font-size: 0.93rem;
-    }
-    .editorial-more {
-        font-size: 0.72rem;
-        padding: 3px 8px;
-    }
-    .editorial-more span {
-        display: none;
-    }
-    .header-icon {
-        width: 28px;
-        height: 28px;
-        font-size: 12px;
-    }
-    .featured-title {
-        font-size: 0.88rem;
-    }
-    .featured-desc {
-        font-size: 0.78rem;
-    }
-    .list-thumb-wrap {
-        width: 62px;
-        height: 48px;
-    }
-    .list-title {
-        font-size: 0.78rem;
-    }
-    .featured-badge {
-        font-size: 0.65rem;
-        padding: 3px 8px;
-    }
-}
-
-/* ==================== LARGE DESKTOP ==================== */
-@media (min-width: 1280px) {
-    .editorial-body {
-        gap: 16px;
-        padding: 16px;
-    }
-    .list-thumb-wrap {
-        width: 96px;
-        height: 70px;
-    }
-    .editorial-title {
-        font-size: 1.2rem;
-    }
-}
-
-/* ==================== REDUCED MOTION ==================== */
-@media (prefers-reduced-motion: reduce) {
-    .editorial-card,
-    .featured-img,
-    .list-thumb,
-    .read-more,
-    .editorial-more {
-        transition: none;
-    }
-    .editorial-card:hover {
-        transform: none;
-    }
-    .featured-img-wrap:hover .featured-img,
-    .list-item:hover .list-thumb {
-        transform: none;
-    }
-}
-</style>

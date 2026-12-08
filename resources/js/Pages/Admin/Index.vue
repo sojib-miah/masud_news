@@ -249,18 +249,27 @@ const salesCards = [
                             today.
                         </p>
                     </div>
-                    <div
-                        class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-white backdrop-blur ring-1 ring-white/20 text-xs font-semibold w-fit"
-                    >
-                        <span class="relative flex h-2 w-2">
-                            <span
-                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
-                            ></span>
-                            <span
-                                class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"
-                            ></span>
-                        </span>
-                        Live Overview
+                    <div class="flex items-center gap-3 flex-col gap-2">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-white backdrop-blur ring-1 ring-white/20 text-xs font-semibold w-fit"
+                        >
+                            <span class="relative flex h-2 w-2">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                                ></span>
+                                <span
+                                    class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"
+                                ></span>
+                            </span>
+                            Live Overview
+                        </div>
+                        <button
+                            onclick="window.location.reload()"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-4 rounded-lg text-sm font-semibold transition-colors"
+                        >
+                            <i class="fa-solid fa-arrows-rotate mr-2"></i>
+                            Refresh
+                        </button>
                     </div>
                 </div>
             </div>

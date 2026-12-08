@@ -4,12 +4,13 @@ import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
 
 const props = defineProps({
-    video: { type: Array, default: () => [] },
+    video: { type: Array, default: () => [] }, // Featured Video
+    videos: { type: Array, default: () => [] }, // Latest 10 Videos
 });
 
 const page = usePage();
 
-// ── Data sources ──
+// ── Data sources for News ──
 const latestNews = computed(() => page.props.sidebarLatest ?? []);
 const popularNews = computed(() => page.props.sidebarPopular ?? []);
 
@@ -21,7 +22,7 @@ function setFilter(filter) {
     activeFilter.value = filter;
 }
 
-// ── Video ──
+// ── Featured Video ──
 const currentVideo = computed(() => props.video?.[0] ?? null);
 
 function extractYoutubeId(url) {
@@ -37,6 +38,7 @@ const videoEmbedUrl = computed(() => {
     return id ? `https://www.youtube.com/embed/${id}` : null;
 });
 
+// High quality thumbnail for featured video
 const youtubeThumbnail = computed(() => {
     const id = extractYoutubeId(currentVideo.value?.link);
     return id
@@ -47,6 +49,18 @@ const youtubeThumbnail = computed(() => {
 const isVideoLoaded = ref(false);
 watch(currentVideo, () => (isVideoLoaded.value = false));
 
+// ── Latest Videos List (Middle Section) ──
+const latestVideoList = computed(() => {
+    return props.videos?.slice(0, 10) ?? [];
+});
+
+function getVideoThumb(link) {
+    const id = extractYoutubeId(link);
+    return id
+        ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+        : "/images/default.jpg";
+}
+
 // ── Helpers ──
 function imgUrl(path) {
     if (!path || !String(path).trim()) return "/images/default.jpg";
@@ -55,38 +69,41 @@ function imgUrl(path) {
     if (p.startsWith("/")) return p;
     return `/storage/${p}`;
 }
+
 function truncate(text, words = 9) {
     if (!text) return "";
     const parts = String(text).split(/\s+/);
     return parts.length > words ? parts.slice(0, words).join(" ") + "…" : text;
 }
+
 function onImgError(e) {
     e.target.src = "/images/default.jpg";
 }
 </script>
 
 <template>
-    <section class="vns-section">
+    <section
+        class="py-5 sm:py-7 lg:py-8 bg-gradient-to-b from-slate-50 to-slate-100 font-robo"
+    >
         <div class="container mx-auto px-3 sm:px-4 lg:px-6">
+            <!-- 3 Column Grid -->
             <div
-                class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6"
+                class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6"
             >
                 <!-- ============================================================
-                     VIDEO — spans 2 cols on lg, full width below
+                     1. LEFT: FEATURED VIDEO (Full Height & Width)
                      ============================================================ -->
-                <div class="lg:col-span-2">
-                    <article class="video-card">
-                        <!-- Badge -->
-                        <div class="video-badge">
-                            <span class="live-dot"></span>
-                            ভিডিও নিউজ
-                        </div>
-
-                        <!-- Frame / Poster / Fallback -->
-                        <div class="video-frame-wrap">
+                <div class="lg:col-span-4 flex">
+                    <article
+                        class="relative w-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden group"
+                    >
+                        <!-- Video Area (Takes full remaining height if text is absolute) -->
+                        <div
+                            class="relative w-full h-[250px] sm:h-[300px] lg:h-full min-h-[350px] bg-black"
+                        >
                             <iframe
                                 v-if="videoEmbedUrl && isVideoLoaded"
-                                class="video-frame"
+                                class="absolute inset-0 w-full h-full border-0 z-20"
                                 :src="`${videoEmbedUrl}?autoplay=1&rel=0`"
                                 :title="currentVideo?.title || 'ভিডিও সংবাদ'"
                                 allow="
@@ -105,77 +122,202 @@ function onImgError(e) {
                             <button
                                 v-else-if="videoEmbedUrl"
                                 type="button"
-                                class="video-poster"
+                                class="absolute inset-0 w-full h-full p-0 border-0 bg-black cursor-pointer overflow-hidden z-10"
                                 aria-label="ভিডিও চালু করুন"
                                 @click="isVideoLoaded = true"
                             >
                                 <img
                                     :src="youtubeThumbnail"
                                     alt=""
-                                    width="640"
-                                    height="360"
+                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                     loading="lazy"
                                     @error="onImgError"
                                 />
+
+                                <!-- Gradient Overlay (Darkens bottom for text readability) -->
                                 <span
-                                    class="video-poster-overlay"
-                                    aria-hidden="true"
+                                    class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 pointer-events-none"
                                 ></span>
+
+                                <!-- Centered Play Button -->
                                 <span
-                                    class="video-play-button"
-                                    aria-hidden="true"
+                                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-600/90 backdrop-blur-sm text-white flex items-center justify-center text-2xl shadow-[0_0_30px_rgba(225,29,72,0.8)] group-hover:scale-110 transition-transform duration-300"
                                 >
-                                    <i class="fa-solid fa-play"></i>
+                                    <i class="fa-solid fa-play pl-1.5"></i>
                                 </span>
                             </button>
 
-                            <div v-else class="video-fallback">
-                                <i class="fa-solid fa-clapperboard"></i>
-                                <p>কোনো ভিডিও নেই</p>
+                            <div
+                                v-else
+                                class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-400 gap-2 z-10"
+                            >
+                                <i
+                                    class="fa-solid fa-clapperboard text-4xl"
+                                ></i>
+                                <p class="text-sm">কোনো ভিডিও নেই</p>
                             </div>
-                        </div>
 
-                        <!-- Caption -->
-                        <div v-if="currentVideo?.title" class="video-caption">
-                            <i class="fa-solid fa-circle-play"></i>
-                            <span>{{ currentVideo.title }}</span>
+                            <!-- Badge (Top Left) -->
+                            <div
+                                class="absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/60 backdrop-blur-md text-white text-[0.7rem] sm:text-xs font-bold tracking-wider rounded-full shadow-lg border border-white/10"
+                            >
+                                <span class="relative flex h-2 w-2">
+                                    <span
+                                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"
+                                    ></span>
+                                    <span
+                                        class="relative inline-flex rounded-full h-2 w-2 bg-red-500"
+                                    ></span>
+                                </span>
+                                ফিচার্ড ভিডিও
+                            </div>
+
+                            <!-- Title (Absolute Bottom Left) -->
+                            <div
+                                v-if="currentVideo?.title"
+                                class="absolute bottom-0 left-0 w-full p-4 sm:p-5 z-20 pointer-events-none"
+                            >
+                                <h3
+                                    class="text-white font-bold text-base sm:text-lg leading-snug drop-shadow-md line-clamp-2"
+                                >
+                                    {{ currentVideo.title }}
+                                </h3>
+                            </div>
                         </div>
                     </article>
                 </div>
 
                 <!-- ============================================================
-                     NEWS SIDEBAR
+                     2. MIDDLE: LATEST 10 VIDEOS
                      ============================================================ -->
-                <aside class="lg:col-span-1">
-                    <div class="sidebar-card">
+                <div class="lg:col-span-4 flex">
+                    <div
+                        class="w-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden"
+                    >
+                        <div class="p-4 bg-slate-50 border-b border-slate-200">
+                            <h3
+                                class="text-base sm:text-lg font-bold text-slate-800 flex items-center m-0"
+                            >
+                                <i
+                                    class="fa-solid fa-video text-green-600 mr-2"
+                                ></i>
+                                সর্বশেষ ভিডিও
+                            </h3>
+                        </div>
+
+                        <div
+                            class="flex-1 overflow-y-auto p-2 custom-scroll max-h-[420px] sm:max-h-[380px] lg:max-h-[430px]"
+                        >
+                            <a
+                                v-for="vid in latestVideoList"
+                                :key="vid.id"
+                                :href="vid.link"
+                                target="_blank"
+                                rel="noopener"
+                                class="flex items-center gap-3 p-2 rounded-xl no-underline border-b border-dashed border-slate-200 last:border-0 hover:bg-green-50 transition-colors group"
+                            >
+                                <!-- Thumbnail Box with Play Button -->
+                                <div
+                                    class="relative w-[110px] h-[70px] sm:w-[130px] sm:h-[80px] shrink-0 bg-slate-200 rounded-lg overflow-hidden"
+                                >
+                                    <img
+                                        :src="getVideoThumb(vid.link)"
+                                        alt="thumb"
+                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        @error="onImgError"
+                                    />
+
+                                    <!-- Play Button Perfectly Centered -->
+                                    <div
+                                        class="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors flex items-center justify-center pointer-events-none"
+                                    >
+                                        <div
+                                            class="w-8 h-8 sm:w-9 sm:h-9 bg-rose-600 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300"
+                                        >
+                                            <i
+                                                class="fa-solid fa-play text-white text-[11px] sm:text-[13px] ml-0.5"
+                                            ></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 min-w-0">
+                                    <p
+                                        class="text-[0.85rem] sm:text-[0.9rem] font-bold text-slate-800 mb-1 leading-snug line-clamp-2 group-hover:text-green-700 transition-colors"
+                                    >
+                                        {{ vid.title || "ভিডিও শিরোনাম নেই" }}
+                                    </p>
+                                    <span
+                                        class="text-[0.7rem] text-slate-500 flex items-center font-medium"
+                                    >
+                                        <i
+                                            class="fa-solid fa-circle-play text-green-500 mr-1.5"
+                                        ></i>
+                                        ভিডিও নিউজ
+                                    </span>
+                                </div>
+                            </a>
+
+                            <!-- Empty State -->
+                            <div
+                                v-if="latestVideoList.length === 0"
+                                class="flex flex-col items-center justify-center py-12 text-slate-400 gap-3"
+                            >
+                                <i
+                                    class="fa-solid fa-video-slash text-4xl opacity-50"
+                                ></i>
+                                <p class="text-sm m-0">
+                                    কোনো ভিডিও পাওয়া যায়নি।
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     3. RIGHT: NEWS SIDEBAR
+                     ============================================================ -->
+                <aside class="lg:col-span-4 flex">
+                    <div
+                        class="w-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden"
+                    >
                         <!-- Tabs -->
-                        <div class="tabs" role="tablist">
+                        <div
+                            class="flex gap-1.5 p-2 bg-slate-50 border-b border-slate-200"
+                            role="tablist"
+                        >
                             <button
-                                class="tab"
-                                :class="{ active: activeFilter === 'latest' }"
-                                role="tab"
-                                :aria-selected="activeFilter === 'latest'"
+                                class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-[0.82rem] sm:text-sm font-semibold transition-all duration-200"
+                                :class="
+                                    activeFilter === 'latest'
+                                        ? 'bg-gradient-to-r from-green-600 to-green-500 text-white shadow-md'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
+                                "
                                 @click="setFilter('latest')"
                             >
-                                <i class="fa-regular fa-clock tab-ico"></i>
+                                <i class="fa-regular fa-clock"></i>
                                 <span>সর্বশেষ</span>
                             </button>
                             <button
-                                class="tab"
-                                :class="{ active: activeFilter === 'popular' }"
-                                role="tab"
-                                :aria-selected="activeFilter === 'popular'"
+                                class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-[0.82rem] sm:text-sm font-semibold transition-all duration-200"
+                                :class="
+                                    activeFilter === 'popular'
+                                        ? 'bg-gradient-to-r from-green-600 to-green-500 text-white shadow-md'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
+                                "
                                 @click="setFilter('popular')"
                             >
-                                <i class="fa-solid fa-fire tab-ico"></i>
+                                <i class="fa-solid fa-fire"></i>
                                 <span>জনপ্রিয়</span>
                             </button>
                         </div>
 
-                        <!-- News list -->
-                        <div class="news-box">
+                        <!-- News List -->
+                        <div
+                            class="flex-1 overflow-y-auto p-2 custom-scroll max-h-[420px] sm:max-h-[380px] lg:max-h-[430px]"
+                        >
                             <transition name="fade-list" mode="out-in">
-                                <div :key="activeFilter" class="news-scroll">
+                                <div :key="activeFilter">
                                     <Link
                                         v-for="(item, i) in filteredNews.slice(
                                             0,
@@ -183,26 +325,31 @@ function onImgError(e) {
                                         )"
                                         :key="item.id"
                                         :href="route('news.details', item.slug)"
-                                        class="news-row"
+                                        class="flex items-center gap-3 p-2 rounded-xl no-underline border-b border-dashed border-slate-200 last:border-0 hover:bg-green-50 transition-colors group"
                                     >
+                                        <!-- Rank -->
                                         <span
-                                            class="news-rank"
-                                            :class="
-                                                i === 0
-                                                    ? 'gold'
-                                                    : i === 1
-                                                      ? 'silver'
-                                                      : i === 2
-                                                        ? 'bronze'
-                                                        : ''
-                                            "
+                                            class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                                            :class="{
+                                                'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-[0_2px_6px_rgba(245,158,11,0.35)]':
+                                                    i === 0,
+                                                'bg-gradient-to-br from-slate-300 to-slate-400 text-white':
+                                                    i === 1,
+                                                'bg-gradient-to-br from-amber-600 to-amber-800 text-white':
+                                                    i === 2,
+                                                'bg-slate-200 text-slate-600':
+                                                    i > 2,
+                                            }"
                                         >
                                             {{ i + 1 }}
                                         </span>
 
-                                        <div class="news-thumb-wrap">
+                                        <!-- Thumbnail -->
+                                        <div
+                                            class="shrink-0 w-[70px] h-[50px] sm:w-[80px] sm:h-[55px] rounded-md overflow-hidden bg-slate-200"
+                                        >
                                             <img
-                                                class="news-thumb"
+                                                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                                 :src="imgUrl(item.image)"
                                                 :alt="item.title"
                                                 loading="lazy"
@@ -210,19 +357,24 @@ function onImgError(e) {
                                             />
                                         </div>
 
-                                        <p class="news-title">
+                                        <!-- Title -->
+                                        <p
+                                            class="flex-1 text-[0.84rem] sm:text-[0.88rem] font-medium text-slate-800 leading-snug line-clamp-2 m-0 group-hover:text-green-700 transition-colors"
+                                        >
                                             {{ truncate(item.title, 9) }}
                                         </p>
                                     </Link>
 
                                     <div
                                         v-if="filteredNews.length === 0"
-                                        class="empty-state"
+                                        class="flex flex-col items-center justify-center py-12 text-slate-400 gap-3"
                                     >
                                         <i
-                                            class="fa-regular fa-newspaper empty-ico"
+                                            class="fa-regular fa-newspaper text-4xl opacity-50"
                                         ></i>
-                                        <p>কোনো সংবাদ পাওয়া যায়নি।</p>
+                                        <p class="text-sm m-0">
+                                            কোনো সংবাদ পাওয়া যায়নি।
+                                        </p>
                                     </div>
                                 </div>
                             </transition>
@@ -236,483 +388,28 @@ function onImgError(e) {
 
 <style scoped>
 aside {
-    background: transparent;
+    background-color: transparent !important;
 }
-/* ============================================================
-   SECTION
-   ============================================================ */
-.vns-section {
-    background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 100%);
-    padding: 20px 0;
-}
-@media (min-width: 640px) {
-    .vns-section {
-        padding: 28px 0;
-    }
-}
-@media (min-width: 1024px) {
-    .vns-section {
-        padding: 32px 0;
-    }
-}
-
-/* ============================================================
-   VIDEO CARD
-   ============================================================ */
-.video-card {
-    position: relative;
-    background: #fff;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow:
-        0 1px 3px rgba(15, 23, 42, 0.05),
-        0 8px 24px rgba(15, 23, 42, 0.06);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.video-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    background: rgba(0, 0, 0, 0.72);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    border-radius: 999px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-@media (min-width: 640px) {
-    .video-badge {
-        top: 12px;
-        left: 12px;
-        font-size: 0.75rem;
-        padding: 6px 12px;
-    }
-}
-
-.live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ef4444;
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-    animation: pulseDot 1.6s infinite;
-}
-@keyframes pulseDot {
-    0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-    }
-    70% {
-        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-    }
-}
-
-/* -------- Frame container 16:9 -------- */
-.video-frame-wrap {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%;
-    background: #000;
-    overflow: hidden;
-    height: stretch;
-}
-
-.video-frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-/* -------- Poster (click to load) -------- */
-.video-poster {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: #000;
-    cursor: pointer;
-    overflow: hidden;
-}
-.video-poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.6s ease;
-}
-.video-poster:hover img {
-    transform: scale(1.04);
-}
-
-.video-poster-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.05) 0%,
-        rgba(0, 0, 0, 0.45) 100%
-    );
-    pointer-events: none;
-}
-
-.video-play-button {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #e11d48, #be123c);
-    color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    box-shadow:
-        0 8px 24px rgba(225, 29, 72, 0.5),
-        0 0 0 0 rgba(225, 29, 72, 0.4);
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s;
-}
-.video-poster:hover .video-play-button {
-    transform: translate(-50%, -50%) scale(1.08);
-    box-shadow:
-        0 12px 32px rgba(225, 29, 72, 0.6),
-        0 0 0 12px rgba(225, 29, 72, 0.12);
-}
-@media (min-width: 640px) {
-    .video-play-button {
-        width: 72px;
-        height: 72px;
-        font-size: 26px;
-    }
-}
-
-/* -------- Fallback -------- */
-.video-fallback {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #94a3b8;
-    background: linear-gradient(135deg, #1e293b, #0f172a);
-}
-.video-fallback i {
-    font-size: 44px;
-    color: #475569;
-}
-.video-fallback p {
-    font-size: 0.9rem;
-}
-
-/* -------- Caption -------- */
-.video-caption {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #0f172a;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-    line-height: 1.4;
-}
-.video-caption i {
-    color: #00930c;
-    flex-shrink: 0;
-}
-@media (min-width: 640px) {
-    .video-caption {
-        padding: 14px 16px;
-        font-size: 0.92rem;
-    }
-}
-@media (min-width: 1280px) {
-    .video-caption {
-        font-size: 0.98rem;
-    }
-}
-
-/* ============================================================
-   SIDEBAR CARD
-   ============================================================ */
-.sidebar-card {
-    background: #fff;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow:
-        0 1px 3px rgba(15, 23, 42, 0.05),
-        0 8px 24px rgba(15, 23, 42, 0.06);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-/* -------- Tabs -------- */
-.tabs {
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.tab {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 9px 10px;
-    background: transparent;
-    color: #64748b;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-        background 0.2s,
-        color 0.2s,
-        box-shadow 0.2s;
-    font-family: inherit;
-}
-.tab:hover {
-    color: #0f172a;
-    background: #eef2f6;
-}
-.tab.active {
-    background: linear-gradient(135deg, #00930c 0%, #00b515 100%);
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(0, 147, 12, 0.28);
-}
-.tab-ico {
-    font-size: 0.85em;
-}
-
-@media (min-width: 640px) {
-    .tab {
-        padding: 10px 14px;
-        font-size: 0.86rem;
-    }
-}
-
-/* -------- News scroll area -------- */
-.news-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-.news-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 6px;
-    max-height: 420px;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-}
-.news-scroll::-webkit-scrollbar {
+/* Custom Scrollbar */
+.custom-scroll::-webkit-scrollbar {
     width: 6px;
 }
-.news-scroll::-webkit-scrollbar-track {
+.custom-scroll::-webkit-scrollbar-track {
     background: transparent;
 }
-.news-scroll::-webkit-scrollbar-thumb {
+.custom-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 4px;
 }
-.news-scroll::-webkit-scrollbar-thumb:hover {
+.custom-scroll::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
-
-@media (min-width: 640px) {
-    .news-scroll {
-        max-height: 380px;
-        padding: 8px;
-    }
-}
-@media (min-width: 1024px) {
-    .news-scroll {
-        max-height: 430px;
-    }
-}
-@media (min-width: 1280px) {
-    .news-scroll {
-        max-height: 470px;
-    }
+.custom-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
-/* -------- News row -------- */
-.news-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 8px;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: background 0.15s;
-    border-bottom: 1px dashed #e2e8f0;
-}
-.news-row:last-child {
-    border-bottom: none;
-}
-.news-row:hover {
-    background: #f0fdf4;
-}
-.news-row:hover .news-title {
-    color: #00930c;
-}
-
-/* Rank */
-.news-rank {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #e2e8f0;
-    color: #475569;
-    font-size: 0.72rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-.news-rank.gold {
-    background: linear-gradient(135deg, #fbbf24, #f59e0b);
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
-}
-.news-rank.silver {
-    background: linear-gradient(135deg, #cbd5e1, #94a3b8);
-    color: #fff;
-}
-.news-rank.bronze {
-    background: linear-gradient(135deg, #d97706, #b45309);
-    color: #fff;
-}
-
-/* Thumb */
-.news-thumb-wrap {
-    flex-shrink: 0;
-    width: 66px;
-    height: 48px;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #e2e8f0;
-}
-.news-thumb {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
-}
-.news-row:hover .news-thumb {
-    transform: scale(1.08);
-}
-
-/* Title */
-.news-title {
-    flex: 1;
-    color: #1e293b;
-    font-size: 0.84rem;
-    font-weight: 500;
-    line-height: 1.45;
-    transition: color 0.2s;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin: 0;
-}
-
-/* Responsive thumb/title scaling */
-@media (min-width: 640px) {
-    .news-row {
-        padding: 10px;
-        gap: 11px;
-    }
-    .news-thumb-wrap {
-        width: 78px;
-        height: 56px;
-    }
-    .news-title {
-        font-size: 0.88rem;
-    }
-    .news-rank {
-        width: 26px;
-        height: 26px;
-        font-size: 0.76rem;
-    }
-}
-@media (min-width: 1024px) {
-    .news-thumb-wrap {
-        width: 84px;
-        height: 60px;
-    }
-    .news-title {
-        font-size: 0.88rem;
-    }
-}
-@media (min-width: 1280px) {
-    .news-thumb-wrap {
-        width: 92px;
-        height: 66px;
-    }
-    .news-title {
-        font-size: 0.92rem;
-    }
-}
-
-/* -------- Empty state -------- */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 16px;
-    color: #94a3b8;
-    text-align: center;
-    gap: 10px;
-}
-.empty-ico {
-    font-size: 34px;
-    opacity: 0.5;
-}
-.empty-state p {
-    font-size: 0.85rem;
-    margin: 0;
-}
-
-/* ============================================================
-   TRANSITIONS
-   ============================================================ */
+/* List Transition */
 .fade-list-enter-active,
 .fade-list-leave-active {
     transition:
@@ -726,64 +423,5 @@ aside {
 .fade-list-leave-to {
     opacity: 0;
     transform: translateY(-6px);
-}
-
-/* ============================================================
-   TINY PHONES (≤ 380px)
-   ============================================================ */
-@media (max-width: 380px) {
-    .tab {
-        font-size: 0.76rem;
-        padding: 7px 6px;
-        gap: 4px;
-    }
-    .news-thumb-wrap {
-        width: 56px;
-        height: 42px;
-    }
-    .news-title {
-        font-size: 0.78rem;
-    }
-    .news-rank {
-        width: 20px;
-        height: 20px;
-        font-size: 0.66rem;
-    }
-    .news-row {
-        padding: 7px 6px;
-        gap: 8px;
-    }
-    .video-badge {
-        font-size: 0.66rem;
-        padding: 4px 9px;
-    }
-    .video-play-button {
-        width: 52px;
-        height: 52px;
-        font-size: 20px;
-    }
-    .video-caption {
-        font-size: 0.82rem;
-        padding: 10px 12px;
-    }
-}
-
-/* ============================================================
-   REDUCED MOTION
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-    .live-dot {
-        animation: none;
-    }
-    .news-thumb,
-    .news-row,
-    .video-poster img,
-    .video-play-button {
-        transition: none;
-    }
-    .fade-list-enter-active,
-    .fade-list-leave-active {
-        transition: opacity 0.15s;
-    }
 }
 </style>

@@ -24,18 +24,27 @@ class VideoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['link' => 'required|string|max:255']);
-        Video::create($request->only('link'));
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'link' => 'required|string|max:255'
+        ]);
+
+        Video::create($request->only('title', 'link'));
+
         return back()->with('status', 'Video created successfully!');
     }
 
     public function update(Request $request, Video $video)
     {
-        $request->validate(['link' => 'required|string|max:255']);
-        $video->update($request->only('link'));
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'link' => 'required|string|max:255'
+        ]);
+
+        $video->update($request->only('title', 'link'));
+
         return back()->with('status', 'Video updated successfully!');
     }
-
 
     public function destroy(Video $video)
     {

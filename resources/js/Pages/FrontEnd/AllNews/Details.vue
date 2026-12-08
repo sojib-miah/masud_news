@@ -4,6 +4,7 @@ import { Head, Link, router, usePage } from "@inertiajs/vue3";
 import axios from "axios";
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { route } from "ziggy-js";
+import FacebookFeed from "@/Components/FrontEnd/FacebookFeed.vue";
 
 const props = defineProps({
     news: { type: Object, required: true },
@@ -1162,17 +1163,7 @@ const description2 = computed(() => {
 
                             <!-- ==================== PROMO IMAGES ==================== -->
                             <div class="promo-card">
-                                <a href="#" class="promo-link">
-                                    <div class="promo-header">
-                                        গতকালের জনপ্রিয় খবর দেখুন এক ক্লিকে
-                                    </div>
-                                    <img
-                                        class="promo-img"
-                                        :src="'/storage/images/1.gif'"
-                                        alt="promo"
-                                        loading="lazy"
-                                    />
-                                </a>
+                                <FacebookFeed />
                             </div>
 
                             <div class="promo-card">
@@ -2518,25 +2509,6 @@ aside {
     box-shadow:
         0 1px 3px rgba(0, 0, 0, 0.05),
         0 4px 12px rgba(0, 0, 0, 0.04);
-}
-
-.promo-link {
-    display: block;
-    text-decoration: none;
-}
-
-.promo-header {
-    padding: 10px 14px;
-    background: linear-gradient(135deg, #00930c, #00b515);
-    color: #fff;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-align: center;
-}
-
-.promo-img {
-    width: 100%;
-    display: block;
 }
 
 .promo-img-full {
