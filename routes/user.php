@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
+use App\Http\Controllers\AdminNewsController;
 use App\Http\Controllers\FrontEnd\ReporterCartController;
 use App\Http\Controllers\FrontEnd\FooterController;
 use App\Http\Controllers\FrontEnd\HeaderController;
@@ -113,4 +114,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // pathock order invoice routs 
     Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order}/invoice/download', [OrderController::class, 'invoiceDownload'])->name('orders.invoice.download');
+
+    // admin show role news routs 
+    Route::get('/role-news', [AdminNewsController::class, 'showRoleNews'])->name('roleNews.index');
 });

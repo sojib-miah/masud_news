@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -37,6 +36,7 @@ return new class extends Migration
             $table->string('nid_file')->nullable();
             $table->string('reporter_types')->nullable();
             $table->boolean('is_approved')->default(false);
+            $table->boolean('is_idcard')->default(false);
             $table->timestamps();
         });
     }

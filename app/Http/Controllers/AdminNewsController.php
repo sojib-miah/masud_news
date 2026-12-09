@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 class AdminNewsController extends Controller
 {
@@ -336,6 +337,43 @@ class AdminNewsController extends Controller
                 'status' => (int) $news->status,
                 'published_by' => $news->published_by,
             ],
+        ]);
+    }
+
+    public function showRoleNews(Request $request)
+    {
+        $query = News::with(['user.roles'])
+            ->whereHas('user', function ($q) {
+                $q->whereHas('roles');
+            });
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('created_at', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
+        }
+
+        if ($request->filled('role')) {
+            $query->whereHas('user', function ($q) use ($request) {
+                $q->role($request->role);
+            });
+        }
+
+        if ($request->filled('user_id')) {
+            $query->where('created_by', $request->user_id);
+        }
+
+        $news = $query->latest()->paginate(20)->withQueryString();
+
+        $roles = Role::all(['id', 'name']);
+        $users = User::whereHas('roles')->select('id', 'name')->get();
+
+        return Inertia::render('Admin/News/RoleNews', [
+            'news' => $news,
+            'roles' => $roles,
+            'users' => $users,
+            'filters' => $request->only(['start_date', 'end_date', 'role', 'user_id']),
         ]);
     }
 }

@@ -34,6 +34,24 @@ const changeStatus = (reporter) => {
     });
 };
 
+const changeIdCardStatus = (reporter) => {
+    if (!reporter.reporter_profile) {
+        console.warn("Reporter profile missing for user:", reporter.id);
+        return;
+    }
+
+    form.transform(() => ({
+        is_idcard: reporter.reporter_profile.is_idcard,
+    })).put(route("reporters.updateIdCardStatus", reporter.id), {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {},
+        onError: (err) => {
+            console.error(err);
+        },
+    });
+};
+
 // ==================== SEARCH ====================
 function fetchUsers() {
     router.get(
@@ -139,6 +157,11 @@ const locationChain = computed(() => {
 // Status color
 function statusClasses(status) {
     return status === "approved"
+        ? "bg-emerald-100 text-emerald-700 ring-emerald-200"
+        : "bg-amber-100 text-amber-700 ring-amber-200";
+}
+function statusClasses2(status) {
+    return status == 1
         ? "bg-emerald-100 text-emerald-700 ring-emerald-200"
         : "bg-amber-100 text-amber-700 ring-amber-200";
 }
@@ -259,6 +282,11 @@ function fileUrl(path) {
                                     Status
                                 </th>
                                 <th
+                                    class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500 w-40"
+                                >
+                                    Id Card
+                                </th>
+                                <th
                                     class="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500 w-32"
                                 >
                                     Actions
@@ -350,6 +378,33 @@ function fileUrl(path) {
                                             Approved
                                         </option>
                                     </select>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <select
+                                        v-if="user.reporter_profile"
+                                        v-model="
+                                            user.reporter_profile.is_idcard
+                                        "
+                                        @change="changeIdCardStatus(user)"
+                                        class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition focus:ring-2 capitalize"
+                                        :class="[
+                                            statusClasses2(
+                                                user.reporter_profile
+                                                    ?.is_idcard,
+                                            ),
+                                            'focus:ring-blue-200',
+                                        ]"
+                                    >
+                                        <option :value="1">Active</option>
+                                        <option :value="0">Inactive</option>
+                                    </select>
+
+                                    <span
+                                        v-else
+                                        class="text-xs text-red-500 italic"
+                                    >
+                                        No Profile
+                                    </span>
                                 </td>
                                 <td class="px-4 py-3">
                                     <div
@@ -503,6 +558,29 @@ function fileUrl(path) {
                                 <option value="pending">Pending</option>
                                 <option value="approved">Approved</option>
                             </select>
+                            <div>
+                                <select
+                                    v-if="user.reporter_profile"
+                                    v-model="user.reporter_profile.is_idcard"
+                                    @change="changeIdCardStatus(user)"
+                                    class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition focus:ring-2 capitalize"
+                                    :class="[
+                                        statusClasses2(
+                                            user.reporter_profile?.is_idcard,
+                                        ),
+                                        'focus:ring-blue-200',
+                                    ]"
+                                >
+                                    <option :value="1">Active</option>
+                                    <option :value="0">Inactive</option>
+                                </select>
+                                <span
+                                    v-else
+                                    class="text-xs text-red-500 italic"
+                                >
+                                    No Profile
+                                </span>
+                            </div>
                         </div>
                     </div>
 

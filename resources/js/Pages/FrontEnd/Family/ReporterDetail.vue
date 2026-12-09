@@ -105,15 +105,26 @@ const statusIcon = computed(() => {
                                         }}
                                     </div>
                                 </div>
-
                                 <!-- Verified tick -->
                                 <span
-                                    v-if="props.reporter.is_approved"
+                                    v-if="
+                                        props.reporter.is_idcard &&
+                                        props.reporter.is_approved
+                                    "
                                     class="absolute -bottom-1 -right-1 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center border-4 border-white shadow"
                                     title="Verified"
                                 >
                                     <i
                                         class="fa-solid fa-check text-white text-xs"
+                                    ></i>
+                                </span>
+                                <span
+                                    v-else
+                                    class="absolute -bottom-1 -right-1 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center border-4 border-white shadow"
+                                    title="Verified"
+                                >
+                                    <i
+                                        class="fa-solid fa-xmark text-white text-xs"
                                     ></i>
                                 </span>
                             </div>

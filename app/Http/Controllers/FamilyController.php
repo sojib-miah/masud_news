@@ -17,14 +17,14 @@ class FamilyController extends Controller
         $families = Family::orderByDesc('id')
             ->get()
             ->map(fn(Family $f) => [
-                'id'          => $f->id,
-                'name'        => $f->name,
+                'id' => $f->id,
+                'name' => $f->name,
                 'designation' => $f->designation,
-                'phone'       => $f->phone,
-                'email'       => $f->email,
-                'location'    => $f->location,
-                'image_url'   => $f->image ? asset('storage/' . $f->image) : null,
-                'short_desc'  => $f->short_desc,
+                'phone' => $f->phone,
+                'email' => $f->email,
+                'location' => $f->location,
+                'image_url' => $f->image ? asset('storage/' . $f->image) : null,
+                'short_desc' => $f->short_desc,
             ]);
 
         // ---- Reporter types lookup ----
@@ -58,22 +58,22 @@ class FamilyController extends Controller
                 )));
 
                 // reporter_area from reporter_areas table (NOT types)
-                $areaId   = $p?->reporter_area;
+                $areaId = $p?->reporter_area;
                 $areaName = $areaId !== null
                     ? ($areaNameById[(int) $areaId] ?? null)
                     : null;
 
                 return [
-                    'id'             => $u->id,
-                    'name'           => $u->name,
-                    'email'          => $u->email,
-                    'photo_url'      => $u->image ? asset('storage/' . $u->image) : null,
-                    'reporter_area'  => $areaName,
-                    'type_names'     => $typeNames,
-                    'location'       => $this->buildLocation($p),
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'email' => $u->email,
+                    'photo_url' => $u->image ? asset('storage/' . $u->image) : null,
+                    'reporter_area' => $areaName,
+                    'type_names' => $typeNames,
+                    'location' => $this->buildLocation($p),
                     'reporter_types' => $typeIds,
-                    'status'         => $u->status,
-                    'is_approved'    => $u->status === 'approved',
+                    'status' => $u->status,
+                    'is_approved' => $u->status === 'approved',
                 ];
             });
 
@@ -87,13 +87,13 @@ class FamilyController extends Controller
             ->get()
             ->map(function (User $u) {
                 return [
-                    'id'             => $u->id,
-                    'name'           => $u->name,
-                    'email'          => $u->email,
-                    'photo_url'      => $u->image ? asset('storage/' . $u->image) : null,
-                    'news_count'     => $u->news_count,
-                    'status'         => $u->status,
-                    'is_approved'    => $u->status === 'approved',
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'email' => $u->email,
+                    'photo_url' => $u->image ? asset('storage/' . $u->image) : null,
+                    'news_count' => $u->news_count,
+                    'status' => $u->status,
+                    'is_approved' => $u->status === 'approved',
                 ];
             });
 
@@ -107,22 +107,22 @@ class FamilyController extends Controller
             ->get()
             ->map(function (User $u) {
                 return [
-                    'id'             => $u->id,
-                    'name'           => $u->name,
-                    'email'          => $u->email,
-                    'photo_url'      => $u->image ? asset('storage/' . $u->image) : null,
-                    'total_views'    => (int) ($u->total_views ?? 0),
-                    'status'         => $u->status,
-                    'is_approved'    => $u->status === 'approved',
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'email' => $u->email,
+                    'photo_url' => $u->image ? asset('storage/' . $u->image) : null,
+                    'total_views' => (int) ($u->total_views ?? 0),
+                    'status' => $u->status,
+                    'is_approved' => $u->status === 'approved',
                 ];
             });
 
         return Inertia::render('FrontEnd/Family/Family', [
-            'families'      => $families,
-            'reporters'     => $reporters,
+            'families' => $families,
+            'reporters' => $reporters,
             'reporterTypes' => $reporterTypes,
-            'topReportersByNews'   => $topReportersByNews,
-            'topReportersByViews'  => $topReportersByViews,
+            'topReportersByNews' => $topReportersByNews,
+            'topReportersByViews' => $topReportersByViews,
         ]);
     }
 
@@ -130,16 +130,16 @@ class FamilyController extends Controller
     {
         return Inertia::render('FrontEnd/Family/FamilyDetail', [
             'family' => [
-                'id'          => $family->id,
-                'name'        => $family->name,
+                'id' => $family->id,
+                'name' => $family->name,
                 'designation' => $family->designation,
-                'phone'       => $family->phone,
-                'email'       => $family->email,
-                'location'    => $family->location,
-                'image_url'   => $family->image ? asset('storage/' . $family->image) : null,
-                'short_desc'  => $family->short_desc,
-                'long_desc'   => $family->long_desc,
-                'created_at'  => optional($family->created_at)->format('d M Y'),
+                'phone' => $family->phone,
+                'email' => $family->email,
+                'location' => $family->location,
+                'image_url' => $family->image ? asset('storage/' . $family->image) : null,
+                'short_desc' => $family->short_desc,
+                'long_desc' => $family->long_desc,
+                'created_at' => optional($family->created_at)->format('d M Y'),
             ],
         ]);
     }
@@ -149,7 +149,8 @@ class FamilyController extends Controller
      */
     protected function buildLocation(?object $p): ?string
     {
-        if (! $p) return null;
+        if (!$p)
+            return null;
 
         $parts = array_filter([
             optional($p->divisionData)->bn_name,
@@ -209,31 +210,32 @@ class FamilyController extends Controller
 
         return Inertia::render('FrontEnd/Family/ReporterDetail', [
             'reporter' => [
-                'id'             => $user->id,
-                'name'           => $user->name,
-                'email'          => $user->email,
-                'phone'          => $user->phone,
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
 
                 // Use USER image (consistent with card)
-                'photo_url'      => $user->image ? asset('storage/' . $user->image) : null,
-                'signature_url'  => $p->signature ? asset('storage/' . $p->signature) : null,
-                'nid_url'  => $p->nid_file ? asset('storage/' . $p->nid_file) : null,
+                'photo_url' => $user->image ? asset('storage/' . $user->image) : null,
+                'signature_url' => $p->signature ? asset('storage/' . $p->signature) : null,
+                'nid_url' => $p->nid_file ? asset('storage/' . $p->nid_file) : null,
 
-                'dob'            => $p->dob,
-                'blood_group'    => optional($p->bloodGroupData)->name,
-                'father_name'    => $p->father_name,
-                'mother_name'    => $p->mother_name,
-                'address'        => $p->address,
-                'education'      => $p->education,
+                'dob' => $p->dob,
+                'blood_group' => optional($p->bloodGroupData)->name,
+                'father_name' => $p->father_name,
+                'mother_name' => $p->mother_name,
+                'address' => $p->address,
+                'education' => $p->education,
                 'education_year' => $p->education_year,
-                'reporter_area'  => $areaName,   // proper name
-                'nid_number'     => $p->nid_number,
-                'type_names'     => $typeNames,
-                'location'       => $locationParts ? implode(', ', $locationParts) : null,
-                'joined_at'      => optional($user->created_at)->format('d M Y'),
+                'reporter_area' => $areaName,   // proper name
+                'nid_number' => $p->nid_number,
+                'type_names' => $typeNames,
+                'location' => $locationParts ? implode(', ', $locationParts) : null,
+                'joined_at' => optional($user->created_at)->format('d M Y'),
 
-                'status'         => $user->status,           // 'approved' | 'pending' | ...
-                'is_approved'    => $user->status === 'approved',
+                'status' => $user->status,           // 'approved' | 'pending' | ...
+                'is_approved' => $user->status === 'approved',
+                'is_idcard' => $p->is_idcard
             ],
         ]);
     }

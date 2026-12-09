@@ -123,4 +123,23 @@ class ReporterController extends Controller
 
         return back()->with('status', 'Reporter status updated successfully');
     }
+
+    public function updateIdCardStatus(Request $request, $id)
+    {
+        $request->validate([
+            'is_idcard' => 'required|in:0,1',
+        ]);
+
+        $user = User::findOrFail($id);
+        $profile = $user->reporterProfile;
+
+        if (!$profile) {
+            return back()->with('error', 'Reporter profile not found.');
+        }
+
+        $profile->is_idcard = $request->is_idcard;
+        $profile->save();
+
+        return back()->with('status', 'Reporter ID Card status updated successfully');
+    }
 }

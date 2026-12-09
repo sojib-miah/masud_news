@@ -1358,7 +1358,7 @@ async function updateStatus(newStatus) {
                                             class="grid grid-cols-1 sm:grid-cols-2 gap-3"
                                         >
                                             <!-- Status toggle -->
-                                            <div>
+                                            <div v-if="isAdmin">
                                                 <label
                                                     class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5"
                                                 >

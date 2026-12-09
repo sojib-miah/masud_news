@@ -67,19 +67,26 @@ class AppServiceProvider extends ServiceProvider
             },
 
             'sidebarPopular' => function () {
-                return News::query()
-                    ->select([
-                        'id',
-                        'title',
-                        'slug',
-                        'image',
-                        'total_view',
-                        'created_at',
-                    ])
+                $today = News::query()
+                    ->select(['id', 'title', 'slug', 'image', 'total_view', 'created_at'])
                     ->published()
+                    ->whereDate('created_at', today())
                     ->orderByDesc('total_view')
                     ->limit(10)
                     ->get();
+
+                // আজকের নিউজ না থাকলে গত ৭ দিনের টপ নিউজ
+                if ($today->isEmpty()) {
+                    return News::query()
+                        ->select(['id', 'title', 'slug', 'image', 'total_view', 'created_at'])
+                        ->published()
+                        ->where('created_at', '>=', now()->subDays(30))
+                        ->orderByDesc('total_view')
+                        ->limit(10)
+                        ->get();
+                }
+
+                return $today;
             },
         ]);
     }

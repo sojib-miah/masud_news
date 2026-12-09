@@ -143,6 +143,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/pathock/{id}/restore', [AdminController::class, 'restore'])->name('pathock.restore');
         Route::delete('/pathock/{id}/force', [AdminController::class, 'forceDelete'])->name('pathock.forceDelete');
         Route::put('/reporter/status/{id}', [ReporterController::class, 'updateStatus'])->name('reporters.updateStatus');
+        Route::put('/reporter/idcard/{id}', [ReporterController::class, 'updateIdCardStatus'])->name('reporters.updateIdCardStatus');
         Route::get('/trash', [AdminController::class, 'trashList'])->name('trash.index');
 
         // motamot routes

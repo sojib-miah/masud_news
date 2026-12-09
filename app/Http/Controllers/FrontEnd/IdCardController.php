@@ -14,6 +14,19 @@ class IdCardController extends Controller
 {
     public function idCard()
     {
+        $user = Auth::user();
+        $isApprovedIdCard = $user->reporterProfile?->is_idcard == 1;
+
+        if (!$isApprovedIdCard) {
+            return redirect()
+                ->route('dashboard.reporter')
+                ->with('modal', [
+                    'type' => 'warning',
+                    'title' => 'আইডি কার্ড প্রয়োজন',
+                    'message' => 'আপনি আইডি কার্ড পাননি। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন। 01320991356',
+                ]);
+        }
+
         return Inertia::render('FrontEnd/Dashboard/Reporter/IdCard');
     }
 

@@ -1,5 +1,5 @@
 <script setup>
-import { Head, useForm } from "@inertiajs/vue3";
+import { Head, useForm, usePage } from "@inertiajs/vue3";
 import Layout from "@/Shared/Layout.vue";
 import Breadcrumb from "@/Shared/Breadcrumb.vue";
 import TextInput from "@/Shared/TextInput.vue";
@@ -8,6 +8,9 @@ import FileInput from "@/Shared/FileInput.vue";
 import FlashMessage from "@/Shared/FlashMessage.vue";
 import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
+
+const page = usePage();
+const isAdmin = computed(() => page.props.auth?.user?.is_admin || false);
 
 const languages = [
     { label: "বাংলা", id: "1" },
@@ -761,7 +764,7 @@ function setField(field, value) {
                             </div>
 
                             <!-- Status -->
-                            <div>
+                            <div v-if="isAdmin">
                                 <label
                                     class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
                                 >

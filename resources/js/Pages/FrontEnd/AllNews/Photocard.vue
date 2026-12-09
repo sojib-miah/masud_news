@@ -16,17 +16,19 @@ const props = defineProps({
     ad: { type: Object, default: () => ({}) },
 });
 
-const fontSize = ref(30);
-const lineHeight = ref(1.35);
-const displayFontSize = ref(30);
+// --- State ---
+const fontSize = ref(32);
+const lineHeight = ref(1.4);
+const displayFontSize = ref(32);
+const downloading = ref(false);
 
+// --- Refs ---
 const cardRef = ref(null);
 const titleAreaRef = ref(null);
 const titleTextRef = ref(null);
-const downloading = ref(false);
-
 let titleResizeObserver = null;
 
+// --- Computed ---
 const titleStyle = computed(() => ({
     fontSize: `${displayFontSize.value}px`,
     lineHeight: lineHeight.value,
@@ -36,12 +38,9 @@ const watermarks = Array.from({ length: 20 }, (_, i) => i);
 
 const banglaDate = computed(() => {
     if (!props.news.created_at) return "";
-
     try {
         const date = new Date(props.news.created_at);
-
         if (Number.isNaN(date.getTime())) return "";
-
         return new Intl.DateTimeFormat("bn-BD", {
             day: "2-digit",
             month: "long",
@@ -56,34 +55,27 @@ const logoUrl = computed(() => props.site.logo_url || null);
 
 const watermarkStyle = computed(() => {
     if (!logoUrl.value) return {};
-
-    return {
-        backgroundImage: `url("${logoUrl.value}")`,
-    };
+    return { backgroundImage: `url("${logoUrl.value}")` };
 });
 
+// --- Title Fit Logic ---
 async function fitTitle() {
     await nextTick();
-
     const title = titleTextRef.value;
     const area = titleAreaRef.value;
-
     if (!title || !area) return;
 
     let currentSize = fontSize.value;
-
     title.style.fontSize = `${currentSize}px`;
     title.style.lineHeight = lineHeight.value;
 
-    const availableHeight = Math.max(20, area.clientHeight - 24);
+    const availableHeight = Math.max(20, area.clientHeight - 20);
 
-    while (title.scrollHeight > availableHeight && currentSize > 12) {
+    while (title.scrollHeight > availableHeight && currentSize > 14) {
         currentSize -= 1;
         title.style.fontSize = `${currentSize}px`;
-
         await nextTick();
     }
-
     displayFontSize.value = currentSize;
 }
 
@@ -91,15 +83,10 @@ watch([fontSize, lineHeight, () => props.news.title], fitTitle);
 
 onMounted(async () => {
     await fitTitle();
-
     if (window.ResizeObserver && titleAreaRef.value) {
-        titleResizeObserver = new ResizeObserver(() => {
-            fitTitle();
-        });
-
+        titleResizeObserver = new ResizeObserver(() => fitTitle());
         titleResizeObserver.observe(titleAreaRef.value);
     }
-
     window.addEventListener("resize", fitTitle);
 });
 
@@ -108,32 +95,24 @@ onBeforeUnmount(() => {
     window.removeEventListener("resize", fitTitle);
 });
 
+// --- Download Logic ---
 async function waitForImages(element) {
     const images = [...element.querySelectorAll("img")];
-
     await Promise.all(
         images.map((img) => {
-            if (img.complete && img.naturalWidth > 0) {
-                return Promise.resolve();
-            }
-
+            if (img.complete && img.naturalWidth > 0) return Promise.resolve();
             return new Promise((resolve) => {
                 img.onload = resolve;
                 img.onerror = resolve;
             });
         }),
     );
-
-    if (document.fonts?.ready) {
-        await document.fonts.ready;
-    }
+    if (document.fonts?.ready) await document.fonts.ready;
 }
 
 async function downloadPhotocard() {
     if (!cardRef.value) return;
-
     downloading.value = true;
-
     try {
         await fitTitle();
         await waitForImages(cardRef.value);
@@ -150,7 +129,6 @@ async function downloadPhotocard() {
         });
 
         const link = document.createElement("a");
-
         link.download = `photocard-${props.news.slug || props.news.id}.png`;
         link.href = canvas.toDataURL("image/png", 1);
         link.click();
@@ -166,147 +144,217 @@ async function downloadPhotocard() {
 <template>
     <Head :title="`Photocard — ${news.title}`" />
 
-    <div class="photocard-page">
-        <div class="page-header">
+    <div
+        class="min-h-screen bg-[#0f2b25] p-3 sm:p-6 flex flex-col items-center text-white font-['Hind_Siliguri','Noto_Sans_Bengali',sans-serif]"
+    >
+        <!-- ==================== PAGE HEADER ==================== -->
+        <div
+            class="w-full max-w-[800px] bg-[#174638] border border-white/10 rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 flex justify-between items-center shadow-lg"
+        >
             <div>
-                <h1>
+                <h1 class="text-xs sm:text-base font-extrabold m-0">
                     Automatic
-                    <span class="accent">Photocard</span>
-                    System
-                    <small>V 3.0</small>
+                    <span class="text-[#f5ca4b]">Photocard</span> System
+                    <small
+                        class="text-[#b5d4c9] text-[9px] sm:text-[10px] font-normal ml-1"
+                        >V 3.0</small
+                    >
                 </h1>
-
-                <p>Bangladesh News Today — News Graphic Generator</p>
+                <p class="text-[9px] sm:text-[10px] text-[#c4ded4] mt-1 m-0">
+                    Bangladesh News Today — News Graphic Generator
+                </p>
             </div>
-
-            <div class="header-icon">
+            <div class="text-[#f5ca4b] text-xl sm:text-2xl">
                 <i class="fa-solid fa-circle-info"></i>
             </div>
         </div>
 
-        <div class="preview-wrap">
-            <div class="photocard" ref="cardRef">
-                <div class="paper-texture"></div>
+        <!-- ==================== PHOTOCARD PREVIEW ==================== -->
+        <div class="w-full flex justify-center mb-4 sm:mb-6">
+            <div
+                ref="cardRef"
+                class="relative w-full max-w-[800px] aspect-square overflow-hidden grid grid-rows-[14%_50%_minmax(0,1fr)_10%_10%] bg-[#f7f3e8] text-[#111] rounded-sm shadow-[0_10px_35px_rgba(0,0,0,0.35)]"
+            >
+                <!-- Paper Texture -->
+                <div
+                    class="absolute inset-0 -z-30 bg-[#f7f3e8]"
+                    style="
+                        background-image:
+                            radial-gradient(
+                                rgba(117, 91, 42, 0.1) 0.6px,
+                                transparent 0.6px
+                            ),
+                            radial-gradient(
+                                rgba(117, 91, 42, 0.07) 0.5px,
+                                transparent 0.5px
+                            );
+                        background-size:
+                            7px 7px,
+                            11px 11px;
+                    "
+                ></div>
 
-                <div class="outer-border"></div>
+                <!-- Outer Green Border -->
+                <div
+                    class="absolute inset-0 z-10 border-[4px] sm:border-[6px] border-[#087348] pointer-events-none"
+                ></div>
 
-                <div class="watermark-layer" aria-hidden="true">
+                <!-- Watermark Grid (Background) -->
+                <div
+                    class="absolute inset-0 z-0 grid grid-cols-4 grid-rows-5 items-center justify-items-center overflow-hidden pointer-events-none opacity-[0.075]"
+                >
                     <div
                         v-for="item in watermarks"
                         :key="item"
-                        class="watermark-item"
+                        class="w-[85%] h-[48%] bg-center bg-no-repeat bg-contain transform -rotate-8"
                         :style="watermarkStyle"
                     ></div>
                 </div>
 
-                <div class="pc-header">
-                    <div class="pc-brand">
+                <!-- ==================== HEADER ==================== -->
+                <div
+                    class="relative z-20 flex items-center justify-between px-[5%] pt-[2%] pb-[1%] min-h-0"
+                >
+                    <!-- Logo -->
+                    <div
+                        class="w-auto h-auto flex items-center justify-start max-w-[50%]"
+                    >
                         <img
                             v-if="logoUrl"
                             :src="logoUrl"
                             :alt="site.name"
-                            class="pc-logo"
+                            class="w-full h-full rounded-lg object-contain object-left max-h-[50px] sm:max-h-[80px] block"
                             crossorigin="anonymous"
                             @error="
                                 (e) => (e.target.src = '/images/default.jpg')
                             "
-                            loading="lazy"
                         />
-
-                        <div v-else class="pc-fallback-logo">
+                        <div
+                            v-else
+                            class="flex items-center gap-2 text-[#087348] font-black text-sm sm:text-lg"
+                        >
                             <i class="fa-solid fa-newspaper"></i>
                             <span>{{ site.name }}</span>
                         </div>
                     </div>
-
-                    <div class="pc-header-meta">
-                        <!-- <span class="pc-category">
-                            {{ news.category }}
-                        </span> -->
-
-                        <span class="pc-date mt-[40px] mr-[20px]">
-                            {{ banglaDate }}
-                        </span>
+                    <!-- Date (Top Right) -->
+                    <div
+                        class="flex flex-col items-end justify-center text-white text-right mt-4 sm:mt-7 mr-4 sm:mr-10"
+                    >
+                        <span class="text-[clamp(8px,1.5vw,14px)] font-bold">{{
+                            banglaDate
+                        }}</span>
                     </div>
                 </div>
 
-                <div class="header-ribbon"></div>
+                <!-- Red Ribbon -->
+                <div
+                    class="absolute z-10 top-[6%] sm:top-[7%] right-[3%] sm:right-[4%] w-[32%] sm:w-[30%] h-[5%] sm:h-[6%] bg-red-800 opacity-90"
+                    style="
+                        clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+                        border-radius: 0 0 30px 0;
+                    "
+                ></div>
 
-                <div class="pc-image-area">
-                    <div class="pc-image-frame">
+                <!-- ==================== IMAGE AREA ==================== -->
+                <div class="relative z-10 min-h-0 px-[4%] sm:px-[5%]">
+                    <div
+                        class="relative w-full h-full overflow-hidden border-[3px] sm:border-[5px] border-[#b18a0b] bg-[#dceef5]"
+                        style="border-radius: 0% 20% 0% 20%"
+                    >
                         <img
                             :src="news.image"
                             :alt="news.title"
-                            class="pc-image"
+                            class="absolute inset-0 w-full h-full object-contain block"
                             crossorigin="anonymous"
                             @error="
                                 (e) => (e.target.src = '/images/default.jpg')
                             "
-                            loading="lazy"
                         />
 
-                        <!-- <div class="image-watermark-layer" aria-hidden="true">
-                            <div
-                                v-for="item in 12"
-                                :key="item"
-                                class="image-watermark"
-                                :style="watermarkStyle"
-                            ></div>
-                        </div> -->
-
-                        <div class="image-bottom-landscape">
-                            <svg
-                                viewBox="0 0 1000 180"
-                                preserveAspectRatio="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M0 50 C120 5 180 150 320 115 C470 65 540 95 680 135 C820 175 900 55 1000 65 L1000 180 L0 180 Z"
-                                    fill="#8aa900"
-                                />
-
-                                <path
-                                    d="M0 95 C150 20 260 95 390 105 C550 125 600 160 750 140 C850 125 920 90 1000 100 L1000 180 L0 180 Z"
-                                    fill="#a9c94d"
-                                    opacity=".9"
-                                />
-                            </svg>
-
+                        <!-- Landscape SVG Overlay -->
+                        <div
+                            class="absolute z-20 right-0 bottom-0 left-0 h-[24%] pointer-events-none"
+                        >
                             <img
                                 v-if="logoUrl"
                                 :src="logoUrl"
-                                class="landscape-logo"
+                                class="absolute right-[0%] bottom-[3%] w-[23%] h-[45%] rounded-full object-contain opacity-90"
                                 alt=""
                                 crossorigin="anonymous"
                                 @error="
                                     (e) =>
                                         (e.target.src = '/images/default.jpg')
                                 "
-                                loading="lazy"
                             />
                         </div>
                     </div>
                 </div>
 
-                <div class="pc-title-area" ref="titleAreaRef">
-                    <h2 ref="titleTextRef" class="pc-title" :style="titleStyle">
+                <!-- ==================== TITLE ==================== -->
+                <div
+                    class="relative z-20 min-h-0 flex flex-col items-center justify-center px-[4%] sm:px-[6%] py-[1%] text-center overflow-hidden"
+                    ref="titleAreaRef"
+                >
+                    <h2
+                        ref="titleTextRef"
+                        class="block w-full max-h-full m-0 text-[#153d2d] font-black text-center break-words"
+                        :style="titleStyle"
+                    >
                         {{ news.title }}
                     </h2>
+                </div>
 
-                    <div class="title-decoration">
-                        <span></span>
-                        <span></span>
-                        <span></span>
+                <!-- Social / Ad Bar -->
+                <div
+                    class="w-full px-[4%] sm:px-[5%] flex items-center justify-between font-bold text-[#222] py-1 z-20 relative gap-1"
+                    style="margin-top: -55px"
+                >
+                    <a
+                        href="https://www.youtube.com/@bangladeshnews.today24"
+                        target="_blank"
+                        class="flex items-center gap-1 text-[8px] sm:text-xs md:text-sm font-bold text-[#cc0000] no-underline hover:underline truncate"
+                    >
+                        <i
+                            class="fa-brands fa-youtube text-[#cc0000] text-xs sm:text-sm"
+                        ></i>
+                        <span class="truncate">@bangladeshnews.today24</span>
+                    </a>
+                    <a
+                        href="https://bangladeshnews.today/"
+                        target="_blank"
+                        class="flex items-center gap-1 text-[8px] sm:text-xs md:text-sm font-bold text-[#087348] no-underline hover:underline truncate"
+                    >
+                        <i
+                            class="fa-solid fa-globe text-[#087348] text-xs sm:text-sm"
+                        ></i>
+                        <span class="truncate">bangladeshnews.today</span>
+                    </a>
+                    <div
+                        class="flex items-center gap-1 text-[8px] sm:text-xs md:text-sm font-bold text-[#087348] truncate"
+                    >
+                        <i
+                            class="fa-solid fa-comment text-[#f5ca4b] text-xs sm:text-sm"
+                        ></i>
+                        <span class="truncate">বিস্তারিত কমেন্টে</span>
                     </div>
                 </div>
 
-                <div class="w-full px-[5%]" v-if="ad.image">
-                    <a :href="ad.url" target="_blank">
+                <!-- ==================== AD BANNER ==================== -->
+                <div
+                    style="margin-top: -50px"
+                    class="w-full px-[4%] sm:px-[5%] flex items-center justify-center"
+                    v-if="ad?.image"
+                >
+                    <a
+                        :href="ad.url"
+                        target="_blank"
+                        class="block w-full h-full"
+                    >
                         <img
-                            v-if="ad.image"
                             :src="ad.image"
                             :alt="ad.url || 'Advertisement'"
-                            class="w-full h-[110px] mt-2"
+                            class="w-full h-full object-contain mt-0 sm:mt-2"
                             loading="lazy"
                             @error="
                                 (e) => (e.target.src = '/images/default.jpg')
@@ -314,60 +362,98 @@ async function downloadPhotocard() {
                         />
                     </a>
                 </div>
+
+                <!-- ==================== FOOTER BANNER (New Red Bar) ==================== -->
+                <div
+                    v-else
+                    class="w-full bg-[#cc0000] flex items-center justify-between px-2 sm:px-4 z-20 relative h-full"
+                    style="margin-top: -50px"
+                >
+                    <div
+                        class="text-white font-bold text-[9px] sm:text-sm md:text-base tracking-wide uppercase leading-tight"
+                    >
+                        আপনার প্রতিষ্ঠানের বিজ্ঞাপন
+                    </div>
+                    <div
+                        class="flex items-center gap-1 text-white text-[9px] sm:text-sm md:text-base font-bold leading-tight"
+                    >
+                        <i class="fa-brands fa-whatsapp text-xs sm:text-lg"></i>
+                        <span>01320991356</span>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="controls">
-            <div class="controls-heading">
-                <i class="fa-solid fa-sliders"></i>
-                <h2>Photocard Customization</h2>
+        <!-- ==================== CONTROLS ==================== -->
+        <div
+            class="w-full max-w-[800px] bg-[#174638] border border-white/10 rounded-lg p-3 sm:p-5 mb-4 sm:mb-6"
+        >
+            <div
+                class="flex items-center gap-2 sm:gap-2.5 mb-3 sm:mb-5 text-[#f5ca4b]"
+            >
+                <i class="fa-solid fa-sliders text-sm sm:text-base"></i>
+                <h2 class="text-white text-xs sm:text-[15px] font-bold m-0">
+                    Photocard Customization
+                </h2>
             </div>
 
-            <div class="slider-block">
-                <div class="slider-label">
+            <!-- Font Size Slider -->
+            <div class="mb-3 sm:mb-4">
+                <div
+                    class="flex items-center justify-between mb-1 sm:mb-2 text-[#d7e2ec] text-[10px] sm:text-[13px]"
+                >
                     <label>Adjust News Title Font Size</label>
-                    <strong>
+                    <strong class="text-[#f5ca4b]">
                         {{ fontSize }} px
-                        <small v-if="displayFontSize < fontSize">
-                            (Fitted: {{ displayFontSize }}px)
-                        </small>
+                        <small
+                            v-if="displayFontSize < fontSize"
+                            class="text-[#a9c94d] text-[8px] sm:text-[11px]"
+                            >(Fitted: {{ displayFontSize }}px)</small
+                        >
                     </strong>
                 </div>
-
                 <input
                     type="range"
                     min="20"
                     max="48"
                     step="1"
                     v-model.number="fontSize"
+                    class="w-full h-1.5 rounded bg-[#0f2b25] appearance-none outline-none cursor-pointer accent-[#e9bd38]"
                 />
             </div>
 
-            <div class="slider-block">
-                <div class="slider-label">
+            <!-- Line Height Slider -->
+            <div class="mb-3 sm:mb-4">
+                <div
+                    class="flex items-center justify-between mb-1 sm:mb-2 text-[#d7e2ec] text-[10px] sm:text-[13px]"
+                >
                     <label>Adjust Title Line Height</label>
-                    <strong>{{ lineHeight.toFixed(2) }}</strong>
+                    <strong class="text-[#f5ca4b]">{{
+                        lineHeight.toFixed(2)
+                    }}</strong>
                 </div>
-
                 <input
                     type="range"
                     min="1.1"
                     max="2"
                     step="0.05"
                     v-model.number="lineHeight"
+                    class="w-full h-1.5 rounded bg-[#0f2b25] appearance-none outline-none cursor-pointer accent-[#e9bd38]"
                 />
             </div>
 
-            <div class="btn-row">
-                <Link :href="route('news.details', news.slug)" class="btn-back">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Back Post
+            <!-- Buttons -->
+            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
+                <Link
+                    :href="route('news.details', news.slug)"
+                    class="flex-1 flex items-center justify-center gap-2 h-[40px] sm:h-[45px] bg-[#64748b] text-white text-xs sm:text-sm font-bold rounded-md transition hover:brightness-110 no-underline"
+                >
+                    <i class="fa-solid fa-arrow-left"></i> Back Post
                 </Link>
-
                 <button
-                    class="btn-download"
-                    :disabled="downloading"
                     @click="downloadPhotocard"
+                    :disabled="downloading"
+                    class="flex-1 flex items-center justify-center gap-2 h-[40px] sm:h-[45px] bg-[#f5ca4b] text-[#123c2c] text-xs sm:text-sm font-bold rounded-md transition hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     <i
                         :class="
@@ -376,507 +462,22 @@ async function downloadPhotocard() {
                                 : 'fa-solid fa-download'
                         "
                     ></i>
-
                     {{ downloading ? "Downloading..." : "Download PNG" }}
                 </button>
             </div>
         </div>
 
-        <p class="page-footer">
+        <!-- ==================== PAGE FOOTER ==================== -->
+        <p
+            class="text-[#d7e2ec] text-[10px] sm:text-[13px] text-center m-0 px-4"
+        >
             © {{ new Date().getFullYear() }}
-
-            <Link :href="route('home')" class="accent">
-                Bangladesh News Today
-            </Link>
-
+            <Link
+                :href="route('home')"
+                class="text-[#f5ca4b] font-bold no-underline hover:underline"
+                >Bangladesh News Today</Link
+            >
             (All Rights Reserved).
         </p>
     </div>
 </template>
-
-<style scoped>
-.photocard-page {
-    min-height: 100vh;
-    padding: 25px 15px 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background: #0f2b25;
-    color: white;
-    font-family:
-        "Hind Siliguri", "Noto Sans Bengali", "SolaimanLipi", sans-serif;
-}
-
-.page-header {
-    width: 100%;
-    max-width: 750px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 15px 18px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    background: #174638;
-}
-
-.page-header h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-}
-
-.page-header .accent,
-.page-footer .accent {
-    color: #f5ca4b;
-}
-
-.page-header small {
-    margin-left: 5px;
-    color: #b5d4c9;
-    font-size: 11px;
-    font-weight: 400;
-}
-
-.page-header p {
-    margin-top: 4px;
-    color: #c4ded4;
-    font-size: 11px;
-}
-
-.header-icon {
-    color: #f5ca4b;
-    font-size: 22px;
-}
-
-.preview-wrap {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-bottom: 22px;
-}
-
-.photocard {
-    position: relative;
-    isolation: isolate;
-    width: 100%;
-    max-width: 750px;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    display: grid;
-    grid-template-rows: 15% 52% minmax(0, 1fr) 8% 10%;
-    background: #f7f3e8;
-    color: #111;
-    border-radius: 2px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
-    font-family:
-        "Hind Siliguri", "Noto Sans Bengali", "SolaimanLipi", sans-serif;
-}
-
-.paper-texture {
-    position: absolute;
-    z-index: -3;
-    inset: 0;
-    background-color: #f7f3e8;
-    background-image:
-        radial-gradient(rgba(117, 91, 42, 0.1) 0.6px, transparent 0.6px),
-        radial-gradient(rgba(117, 91, 42, 0.07) 0.5px, transparent 0.5px);
-    background-size:
-        7px 7px,
-        11px 11px;
-}
-
-.outer-border {
-    position: absolute;
-    z-index: 5;
-    inset: 0;
-    border: 5px solid #087348;
-    pointer-events: none;
-}
-
-.watermark-layer {
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(5, 1fr);
-    align-items: center;
-    justify-items: center;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.watermark-item {
-    width: 85%;
-    height: 48%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
-    opacity: 0.075;
-    transform: rotate(-8deg);
-}
-
-.pc-header {
-    position: relative;
-    z-index: 4;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 4% 6% 2%;
-}
-
-.pc-brand {
-    width: 48%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-.pc-logo {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 80px;
-    object-fit: contain;
-    object-position: left center;
-}
-
-.pc-fallback-logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #087348;
-    font-size: 18px;
-    font-weight: 900;
-}
-
-.pc-header-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 5px;
-    max-width: 48%;
-    text-align: right;
-    color: #174638;
-}
-
-.pc-category {
-    display: inline-block;
-    border-radius: 3px;
-    background: #087348;
-    padding: 5px 10px;
-    color: white;
-    font-size: clamp(11px, 2vw, 17px);
-    font-weight: 800;
-}
-
-.pc-date {
-    color: #000;
-    font-size: clamp(10px, 1.6vw, 14px);
-    font-weight: 700;
-}
-
-.header-ribbon {
-    position: absolute;
-    z-index: 2;
-    top: 8%;
-    right: 4%;
-    width: 30%;
-    height: 6%;
-    border-radius: 0 0 30px 0;
-    background: linear-gradient(110deg, #a71926, #e33b31);
-    clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
-    opacity: 0.9;
-}
-
-.pc-image-area {
-    position: relative;
-    z-index: 2;
-    min-height: 0;
-    padding: 0 5%;
-}
-
-.pc-image-frame {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border: 5px solid #b18a0b;
-    border-radius: 4% 13% 9% 13%;
-    background: #dceef5;
-}
-
-.pc-image {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.image-watermark-layer {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    align-items: center;
-    justify-items: center;
-    pointer-events: none;
-}
-
-.image-watermark {
-    width: 82%;
-    height: 48%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
-    opacity: 0.14;
-    transform: rotate(-10deg);
-}
-
-.image-bottom-landscape {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 24%;
-    pointer-events: none;
-}
-
-.image-bottom-landscape svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.landscape-logo {
-    position: absolute;
-    right: 2%;
-    bottom: 3%;
-    width: 23%;
-    height: 45%;
-    object-fit: contain;
-    opacity: 0.9;
-}
-
-.pc-title-area {
-    position: relative;
-    z-index: 4;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 2% 6%;
-    text-align: center;
-    overflow: hidden;
-}
-
-.pc-title {
-    display: block;
-    width: 100%;
-    max-height: 100%;
-    margin: 0;
-    color: #153d2d;
-    font-weight: 900;
-    text-align: center;
-    overflow-wrap: anywhere;
-    word-break: normal;
-    white-space: normal;
-}
-
-.title-decoration {
-    display: flex;
-    flex-shrink: 0;
-    gap: 5px;
-    margin-top: 5px;
-}
-
-.title-decoration span {
-    width: 22px;
-    height: 3px;
-    border-radius: 5px;
-    background: #b18a0b;
-}
-
-.title-decoration span:nth-child(2) {
-    width: 38px;
-    background: #087348;
-}
-
-.controls {
-    width: 100%;
-    max-width: 750px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    background: #174638;
-}
-
-.controls-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-    color: #f5ca4b;
-}
-
-.controls-heading h2 {
-    color: white;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.slider-block {
-    margin-bottom: 18px;
-}
-
-.slider-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 9px;
-    color: #d7e2ec;
-    font-size: 13px;
-}
-
-.slider-label strong {
-    color: #f5ca4b;
-}
-
-.slider-label small {
-    color: #a9c94d;
-    font-size: 11px;
-}
-
-.slider-block input[type="range"] {
-    width: 100%;
-    height: 6px;
-    border-radius: 5px;
-    background: #0f2b25;
-    outline: none;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.slider-block input[type="range"]::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
-    border: 2px solid white;
-    border-radius: 50%;
-    background: #e9bd38;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.slider-block input[type="range"]::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border: 2px solid white;
-    border-radius: 50%;
-    background: #e9bd38;
-    cursor: pointer;
-}
-
-.btn-row {
-    display: flex;
-    gap: 12px;
-    margin-top: 22px;
-}
-
-.btn-back,
-.btn-download {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 45px;
-    padding: 10px;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.btn-back {
-    color: white;
-    background: #64748b;
-}
-
-.btn-download {
-    color: #123c2c;
-    background: #f5ca4b;
-}
-
-.btn-download:hover {
-    filter: brightness(1.08);
-}
-
-.btn-download:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.page-footer {
-    margin: 0;
-    color: #d7e2ec;
-    font-size: 13px;
-    text-align: center;
-}
-
-.page-footer .accent {
-    font-weight: 700;
-    text-decoration: none;
-}
-
-@media (max-width: 480px) {
-    .photocard-page {
-        padding: 15px 8px 30px;
-    }
-
-    .page-header {
-        padding: 12px;
-    }
-
-    .page-header h1 {
-        font-size: 13px;
-    }
-
-    .page-header p {
-        font-size: 9px;
-    }
-
-    .pc-header {
-        gap: 5px;
-    }
-
-    .pc-logo {
-        max-height: 55px;
-    }
-
-    .pc-category {
-        padding: 3px 6px;
-    }
-    .controls {
-        padding: 15px;
-    }
-}
-</style>
