@@ -45,7 +45,7 @@ class AdController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'title' => 'nullable|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'link' => 'nullable|url|max:500',
             'status' => 'required|in:active,inactive',
         ]);
@@ -80,7 +80,7 @@ class AdController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'title' => 'nullable|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'link' => 'nullable|url|max:500',
             'status' => 'required|in:active,inactive',
         ]);

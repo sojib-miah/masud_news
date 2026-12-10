@@ -27,7 +27,7 @@ class MotamotController extends Controller
         $request->validate([
             'subject' => 'required|string|max:255',
             'description' => 'required|string',
-            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
         ]);
 
         $images = [];
@@ -56,7 +56,7 @@ class MotamotController extends Controller
         $request->validate([
             'subject' => 'required|string|max:255',
             'description' => 'required|string',
-            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
         ]);
         $images = $motamot->images ?? [];
         if ($request->file('images')) {
@@ -110,7 +110,7 @@ class MotamotController extends Controller
 
         return Inertia::render('Admin/Motamot/List', [
             'motamots' => $query->latest()->paginate(20)->withQueryString(),
-            'search'   => $request->search,
+            'search' => $request->search,
         ]);
     }
 

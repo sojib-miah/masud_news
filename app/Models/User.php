@@ -147,4 +147,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(News::class, 'created_by');
     }
+
+    public function publishedNews()
+    {
+        return $this->hasMany(News::class, 'published_by');
+    }
 }

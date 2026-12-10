@@ -2,13 +2,26 @@
 import Layout from "@/Components/Layout.vue";
 import { Head, Link, router, usePage } from "@inertiajs/vue3";
 import axios from "axios";
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { route } from "ziggy-js";
 import FacebookFeed from "@/Components/FrontEnd/FacebookFeed.vue";
+import PrayerTimes from "@/Components/FrontEnd/PrayerTimes.vue";
+import RelatedNews from "@/Components/FrontEnd/RelatedNews.vue";
+import LastPopular from "@/Components/FrontEnd/LastPopular.vue";
 
 const props = defineProps({
     news: { type: Object, required: true },
-    relatedNews: { type: Array, default: () => [] },
+    relatedNews: {
+        type: Object,
+        default: () => ({
+            data: [],
+            links: [],
+            current_page: 1,
+            last_page: 1,
+            prev_page_url: null,
+            next_page_url: null,
+        }),
+    },
 });
 
 const page = usePage();
@@ -361,114 +374,6 @@ ${imageMarkup}
     printWindow.document.close();
 };
 
-// ==================== PRAYER TIMES ====================
-const countdown = ref("");
-const prayerTimes = ref([]);
-const dateText = ref("");
-const sunrise = ref("");
-const sunset = ref("");
-const nextPrayer = ref("");
-const nextPrayerKey = ref("");
-const loadingPrayer = ref(true);
-let countdownInterval = null;
-
-const prayerNameMap = {
-    Fajr: "ফজর",
-    Sunrise: "সূর্যোদয়",
-    Dhuhr: "জোহর",
-    Asr: "আসর",
-    Maghrib: "মাগরিব",
-    Isha: "ইশা",
-};
-
-const getNextPrayer = (timings) => {
-    const now = new Date();
-    const timeKeys = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-    for (let key of timeKeys) {
-        const [h, m] = timings[key].split(":").map(Number);
-        const prayerTime = new Date();
-        prayerTime.setHours(h, m, 0, 0);
-        if (prayerTime > now) return key;
-    }
-    return "Fajr";
-};
-
-const startCountdown = (nextKey, timings) => {
-    if (countdownInterval) clearInterval(countdownInterval);
-    countdownInterval = setInterval(() => {
-        const now = new Date();
-        const [h, m] = timings[nextKey].split(":").map(Number);
-        let prayerTime = new Date();
-        prayerTime.setHours(h, m, 0, 0);
-        if (prayerTime < now) prayerTime.setDate(prayerTime.getDate() + 1);
-        const diff = prayerTime - now;
-        if (diff <= 0) {
-            countdown.value = "00:00:00";
-        } else {
-            const hours = Math.floor(diff / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-            countdown.value = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-        }
-    }, 1000);
-};
-
-const fetchPrayerTimes = async () => {
-    try {
-        const response = await axios.get("/prayer-times");
-        const data = response.data.data;
-        const timings = data.timings || {};
-
-        dateText.value = data.date?.readable || "নির্ধারিত নেই";
-        sunrise.value = timings.Sunrise || "—";
-        sunset.value = timings.Sunset || "—";
-
-        const nextKey = getNextPrayer(timings);
-        nextPrayerKey.value = nextKey;
-        nextPrayer.value = `${prayerNameMap[nextKey] || nextKey} - ${timings[nextKey] ?? "—"}`;
-        startCountdown(nextKey, timings);
-
-        prayerTimes.value = [
-            {
-                key: "Fajr",
-                name: "ফজর",
-                part: "ভোর",
-                time: timings.Fajr || "—",
-            },
-            {
-                key: "Dhuhr",
-                name: "জোহর",
-                part: "বেলা",
-                time: timings.Dhuhr || "—",
-            },
-            {
-                key: "Asr",
-                name: "আসর",
-                part: "বিকেল",
-                time: timings.Asr || "—",
-            },
-            {
-                key: "Maghrib",
-                name: "মাগরিব",
-                part: "সন্ধ্যা",
-                time: timings.Maghrib || "—",
-            },
-            {
-                key: "Isha",
-                name: "ইশা",
-                part: "রাত",
-                time: timings.Isha || "—",
-            },
-        ];
-    } catch (error) {
-        console.error("Failed to fetch prayer times:", error);
-    } finally {
-        loadingPrayer.value = false;
-    }
-};
-
-onMounted(fetchPrayerTimes);
-
 // ==================== CALENDAR ====================
 const months = [
     { en: "January", bn: "জানুয়ারি", index: 0 },
@@ -522,22 +427,6 @@ const goArchive = (day) => {
     const formatted = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`;
     router.get(route("news.archive"), { date: formatted });
 };
-
-// ==================== SIDEBAR ====================
-const latestNews = computed(() => page.props.sidebarLatest ?? []);
-const popularNews = computed(() => page.props.sidebarPopular ?? []);
-const activeFilter = ref("latest");
-const filteredNews = computed(() =>
-    activeFilter.value === "latest" ? latestNews.value : popularNews.value,
-);
-
-function truncate(text, words = 9) {
-    if (!text) return "";
-    const parts = text.split(" ");
-    return parts.length > words
-        ? parts.slice(0, words).join(" ") + "..."
-        : text;
-}
 
 // meta script
 const news = computed(() => page.props.news);
@@ -942,53 +831,7 @@ const description2 = computed(() => {
                             </div>
 
                             <!-- ==================== RELATED NEWS ==================== -->
-                            <div
-                                v-if="relatedNews?.length"
-                                class="related-section"
-                            >
-                                <h2 class="related-title">
-                                    <i class="fa-solid fa-newspaper"></i>
-                                    এ বিভাগের আরো সংবাদ
-                                </h2>
-
-                                <div class="related-grid">
-                                    <Link
-                                        v-for="related in relatedNews.slice(
-                                            0,
-                                            6,
-                                        )"
-                                        :key="related.id"
-                                        :href="
-                                            route('news.details', related.slug)
-                                        "
-                                        class="related-card"
-                                    >
-                                        <div class="related-img-wrap">
-                                            <img
-                                                class="related-img"
-                                                :src="
-                                                    related.image
-                                                        ? `/storage/${related.image}`
-                                                        : '/images/default.jpg'
-                                                "
-                                                :alt="related.title"
-                                                loading="lazy"
-                                                @error="
-                                                    (e) =>
-                                                        (e.target.src =
-                                                            '/images/default.jpg')
-                                                "
-                                            />
-                                            <span
-                                                class="related-overlay"
-                                            ></span>
-                                        </div>
-                                        <p class="related-news-title">
-                                            {{ truncate(related.title, 6) }}
-                                        </p>
-                                    </Link>
-                                </div>
-                            </div>
+                            <RelatedNews :relatedNews="relatedNews" />
                         </article>
                     </main>
 
@@ -998,169 +841,9 @@ const description2 = computed(() => {
                     <aside class="lg:col-span-1">
                         <div class="sidebar-stack">
                             <!-- ==================== NEWS TABS ==================== -->
-                            <div class="sidebar-card">
-                                <div class="sidebar-tabs" role="tablist">
-                                    <button
-                                        class="sidebar-tab"
-                                        :class="{
-                                            active: activeFilter === 'latest',
-                                        }"
-                                        role="tab"
-                                        :aria-selected="
-                                            activeFilter === 'latest'
-                                        "
-                                        @click="activeFilter = 'latest'"
-                                    >
-                                        <i class="fa-regular fa-clock"></i>
-                                        সর্বশেষ
-                                    </button>
-                                    <button
-                                        class="sidebar-tab"
-                                        :class="{
-                                            active: activeFilter === 'popular',
-                                        }"
-                                        role="tab"
-                                        :aria-selected="
-                                            activeFilter === 'popular'
-                                        "
-                                        @click="activeFilter = 'popular'"
-                                    >
-                                        <i class="fa-solid fa-fire"></i>
-                                        জনপ্রিয়
-                                    </button>
-                                </div>
-
-                                <div class="sidebar-list">
-                                    <Link
-                                        v-for="(item, i) in filteredNews.slice(
-                                            0,
-                                            10,
-                                        )"
-                                        :key="item.id"
-                                        :href="route('news.details', item.slug)"
-                                        class="sidebar-item"
-                                    >
-                                        <span
-                                            class="sidebar-rank"
-                                            :class="
-                                                i === 0
-                                                    ? 'gold'
-                                                    : i === 1
-                                                      ? 'silver'
-                                                      : i === 2
-                                                        ? 'bronze'
-                                                        : ''
-                                            "
-                                        >
-                                            {{ i + 1 }}
-                                        </span>
-                                        <div class="sidebar-thumb-wrap">
-                                            <img
-                                                class="sidebar-thumb"
-                                                :src="
-                                                    item.image
-                                                        ? `/storage/${item.image}`
-                                                        : '/images/default.jpg'
-                                                "
-                                                :alt="item.title"
-                                                loading="lazy"
-                                                @error="
-                                                    (e) =>
-                                                        (e.target.src =
-                                                            '/images/default.jpg')
-                                                "
-                                            />
-                                        </div>
-                                        <p class="sidebar-title">
-                                            {{ truncate(item.title, 9) }}
-                                        </p>
-                                    </Link>
-
-                                    <div
-                                        v-if="filteredNews.length === 0"
-                                        class="sidebar-empty"
-                                    >
-                                        <i class="fa-regular fa-newspaper"></i>
-                                        <p>কোনো সংবাদ পাওয়া যায়নি</p>
-                                    </div>
-                                </div>
-                            </div>
-
+                            <LastPopular />
                             <!-- ==================== PRAYER TIMES ==================== -->
-                            <div class="prayer-card">
-                                <div class="prayer-bg"></div>
-                                <div class="prayer-content">
-                                    <h2 class="prayer-heading">
-                                        <i class="fa-solid fa-mosque"></i>
-                                        আজকের নামাজের সময়সূচি
-                                    </h2>
-                                    <p class="prayer-date">{{ dateText }}</p>
-
-                                    <div
-                                        v-if="loadingPrayer"
-                                        class="prayer-loading"
-                                    >
-                                        <div
-                                            v-for="n in 5"
-                                            :key="n"
-                                            class="prayer-skeleton"
-                                        ></div>
-                                    </div>
-
-                                    <div v-else class="prayer-table">
-                                        <div
-                                            v-for="prayer in prayerTimes"
-                                            :key="prayer.key"
-                                            class="prayer-row"
-                                            :class="{
-                                                active:
-                                                    prayer.key ===
-                                                    nextPrayerKey,
-                                            }"
-                                        >
-                                            <span class="prayer-name">
-                                                {{ prayer.name }}
-                                            </span>
-                                            <span class="prayer-part">
-                                                {{ prayer.part }}
-                                            </span>
-                                            <span class="prayer-time">
-                                                {{ prayer.time }}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <div class="sun-info">
-                                        <div class="sun-item">
-                                            <i
-                                                class="fa-solid fa-sun sun-rise"
-                                            ></i>
-                                            <span>সূর্যোদয়</span>
-                                            <strong>{{ sunrise }}</strong>
-                                        </div>
-                                        <div class="sun-item">
-                                            <i
-                                                class="fa-solid fa-moon sun-set"
-                                            ></i>
-                                            <span>সূর্যাস্ত</span>
-                                            <strong>{{ sunset }}</strong>
-                                        </div>
-                                    </div>
-
-                                    <div class="countdown">
-                                        <p class="countdown-label">
-                                            পরবর্তী নামাজ
-                                        </p>
-                                        <p class="countdown-prayer">
-                                            {{ nextPrayer }}
-                                        </p>
-                                        <p class="countdown-time">
-                                            {{ countdown }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
+                            <PrayerTimes />
                             <!-- ==================== PROMO IMAGES ==================== -->
                             <div class="promo-card">
                                 <FacebookFeed />
@@ -2017,296 +1700,11 @@ aside {
     word-break: break-word;
 }
 
-/* ==================== RELATED ==================== */
-.related-section {
-    padding-top: 20px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.related-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 14px;
-}
-
-.related-title i {
-    color: #00930c;
-    font-size: 0.95rem;
-}
-
-.related-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-}
-
-@media (min-width: 480px) {
-    .related-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 768px) {
-    .related-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-.related-card {
-    display: block;
-    text-decoration: none;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #f8fafc;
-    transition:
-        transform 0.25s,
-        box-shadow 0.25s;
-    border: 1px solid #e2e8f0;
-}
-
-.related-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-.related-img-wrap {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: #e2e8f0;
-    isolation: isolate;
-}
-
-.related-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s;
-}
-
-.related-card:hover .related-img {
-    transform: scale(1.08);
-}
-
-.related-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        transparent 55%,
-        rgba(0, 0, 0, 0.4) 100%
-    );
-    pointer-events: none;
-}
-
-.related-news-title {
-    padding: 10px 12px 12px;
-    margin: 0;
-    color: #1e293b;
-    font-size: 0.83rem;
-    line-height: 1.45;
-    font-weight: 600;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.related-card:hover .related-news-title {
-    color: #00930c;
-}
-
 /* ==================== SIDEBAR ==================== */
 .sidebar-stack {
     display: flex;
     flex-direction: column;
     gap: 16px;
-}
-
-.sidebar-card {
-    background: #ffffff;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.05),
-        0 8px 24px rgba(0, 0, 0, 0.06);
-}
-
-.sidebar-tabs {
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.sidebar-tab {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 12px;
-    background: transparent;
-    color: #64748b;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-        background 0.2s,
-        color 0.2s,
-        box-shadow 0.2s;
-    font-family: inherit;
-}
-
-.sidebar-tab:hover {
-    color: #0f172a;
-    background: #eef2f6;
-}
-
-.sidebar-tab.active {
-    background: linear-gradient(135deg, #00930c, #00b515);
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(0, 147, 12, 0.28);
-}
-
-.sidebar-list {
-    padding: 8px;
-    max-height: 500px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-}
-
-.sidebar-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.sidebar-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.sidebar-list::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-}
-
-.sidebar-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 8px;
-    text-decoration: none;
-    border-radius: 8px;
-    border-bottom: 1px dashed #e2e8f0;
-    transition: background 0.15s;
-}
-
-.sidebar-item:last-child {
-    border-bottom: none;
-}
-
-.sidebar-item:hover {
-    background: #f0fdf4;
-}
-
-.sidebar-item:hover .sidebar-title {
-    color: #00930c;
-}
-
-.sidebar-rank {
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #e2e8f0;
-    color: #475569;
-    font-size: 0.78rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-.sidebar-rank.gold {
-    background: linear-gradient(135deg, #fbbf24, #f59e0b);
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
-}
-
-.sidebar-rank.silver {
-    background: linear-gradient(135deg, #cbd5e1, #94a3b8);
-    color: #fff;
-}
-
-.sidebar-rank.bronze {
-    background: linear-gradient(135deg, #d97706, #b45309);
-    color: #fff;
-}
-
-.sidebar-thumb-wrap {
-    flex-shrink: 0;
-    width: 74px;
-    height: 54px;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #e2e8f0;
-}
-
-.sidebar-thumb {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s;
-}
-
-.sidebar-item:hover .sidebar-thumb {
-    transform: scale(1.08);
-}
-
-.sidebar-title {
-    flex: 1;
-    margin: 0;
-    color: #1e293b;
-    font-size: 0.84rem;
-    font-weight: 500;
-    line-height: 1.4;
-    transition: color 0.2s;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.sidebar-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 16px;
-    color: #94a3b8;
-    gap: 8px;
-    text-align: center;
-}
-
-.sidebar-empty i {
-    font-size: 28px;
-    opacity: 0.5;
-}
-
-.sidebar-empty p {
-    margin: 0;
-    font-size: 0.85rem;
 }
 
 /* ==================== PRAYER CARD ==================== */
@@ -2658,13 +2056,6 @@ aside {
     .action-btn i {
         font-size: 0.85rem;
     }
-    .sidebar-title {
-        font-size: 0.78rem;
-    }
-    .sidebar-thumb-wrap {
-        width: 62px;
-        height: 48px;
-    }
     .share-buttons {
         grid-template-columns: 1fr 1fr;
     }
@@ -2687,10 +2078,6 @@ aside {
     }
     .article-content {
         font-size: 1.05rem;
-    }
-    .sidebar-thumb-wrap {
-        width: 92px;
-        height: 66px;
     }
 }
 
@@ -2760,7 +2147,6 @@ aside {
     .comment-submit,
     .related-card,
     .related-img,
-    .sidebar-thumb,
     .prayer-skeleton,
     .cal-day {
         transition: none;
@@ -2773,8 +2159,7 @@ aside {
     .cal-day.active:hover {
         transform: none;
     }
-    .related-card:hover .related-img,
-    .sidebar-item:hover .sidebar-thumb {
+    .related-card:hover .related-img {
         transform: none;
     }
 }

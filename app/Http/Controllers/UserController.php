@@ -31,7 +31,7 @@ use Inertia\Inertia;
 
 class UserController extends Controller
 {
-    public function home()
+    public function home(Request $request)
     {
         $newsColumns = [
             'id',
@@ -242,7 +242,9 @@ class UserController extends Controller
             ->with('subcategories')
             ->first();
 
-        $allNews = News::query()
+        $tab = $request->query('tab', 'sarades');
+
+        $allNewsQuery = News::query()
             ->select([
                 'id',
                 'category_id',
@@ -254,9 +256,16 @@ class UserController extends Controller
                 'created_at',
             ])
             ->published()
-            ->latest('created_at')
-            ->limit(100)
-            ->get();
+            ->latest('created_at');
+
+        if ($tab !== 'sarades' && $bivag) {
+            $sub = $bivag->subcategories->firstWhere('id', (int) $tab);
+            if ($sub) {
+                $allNewsQuery->where('division_name', $sub->name);
+            }
+        }
+
+        $allNews = $allNewsQuery->paginate(6)->withQueryString();
 
         return Inertia::render('Home', [
             'divisions' => $divisions,
@@ -270,6 +279,7 @@ class UserController extends Controller
             'sarades' => $sarades,
             'bivag' => $bivag,
             'allNews' => $allNews,
+            'activeTab' => $tab,
             'video' => $video,
             'videos' => $videos,
             'dhormos' => $dhormos,
@@ -378,11 +388,12 @@ class UserController extends Controller
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $relatedNews = News::where('category_id', $news->category_id)
+        $relatedNews = News::published()
+            ->where('category_id', $news->category_id)
             ->where('id', '!=', $news->id)
             ->latest()
-            ->take(6)
-            ->get();
+            ->paginate(6, ['*'], 'related_page')
+            ->withQueryString();
 
         // Reporter Types
         if ($news->user && $news->user->reporterProfile) {

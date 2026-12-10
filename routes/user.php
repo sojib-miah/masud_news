@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\LookupController;
 use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\PublishedNewsController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
@@ -117,4 +118,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     // admin show role news routs 
     Route::get('/role-news', [AdminNewsController::class, 'showRoleNews'])->name('roleNews.index');
+
+    // published by news routes
+    Route::get('/published-news', [PublishedNewsController::class, 'index'])->name('publishedNews.index');
 });

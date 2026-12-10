@@ -23,9 +23,12 @@ defineProps({
     sarades: Object,
     bivag: Object,
     video: Array,
-    allNews: Array,
     videos: Array,
     dhormos: Array,
+    allNews: {
+        type: Object,
+        default: () => ({ data: [], links: [], current_page: 1, last_page: 1 }),
+    },
 });
 </script>
 

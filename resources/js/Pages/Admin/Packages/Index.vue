@@ -675,7 +675,7 @@ function formatPrice(v) {
                                         </label>
                                     </div>
                                     <p class="text-xs text-slate-500">
-                                        Multiple images supported. Max 4MB each.
+                                        Multiple images supported. Max 2MB each.
                                     </p>
                                     <p
                                         v-if="modal.errors.images"

@@ -269,7 +269,7 @@ class RegisterController extends Controller
 
             'image' => 'required|image|max:2048',
             'signature' => 'required|image|max:2048',
-            'nid_file' => 'nullable|mimes:pdf,jpg,jpeg,png|max:5120',
+            'nid_file' => 'nullable|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
         // ---------- LOCATION EXCLUSIVITY ----------

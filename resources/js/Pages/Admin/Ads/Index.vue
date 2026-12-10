@@ -534,7 +534,7 @@ async function doDelete() {
                                             <p
                                                 class="text-xs text-slate-500 mt-1"
                                             >
-                                                Max 4MB · JPG, PNG, WEBP, GIF
+                                                Max 2MB · JPG, PNG, WEBP, GIF
                                             </p>
                                             <p
                                                 v-if="modal.errors.image"

@@ -24,7 +24,7 @@ class HeaderController extends Controller
             'instagram' => 'nullable|string',
             'facebook' => 'nullable|string',
             'twitter' => 'nullable|string',
-            'ad' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp',
+            'ad' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
         ]);
 
         if ($request->hasFile('ad')) {
@@ -44,7 +44,7 @@ class HeaderController extends Controller
             'instagram' => 'nullable|string',
             'facebook' => 'nullable|string',
             'twitter' => 'nullable|string',
-            'ad' => 'nullable|image|mimes:jpg,jpeg,png,gif',
+            'ad' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
         ]);
 
         if ($request->hasFile('ad')) {

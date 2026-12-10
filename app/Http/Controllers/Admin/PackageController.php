@@ -46,7 +46,7 @@ class PackageController extends Controller
             'status' => 'required|boolean',
 
             'images' => 'required|array|min:1',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:4096',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
 
             'items' => 'required|array|min:1',
             'items.*.name' => 'required|string|max:255',
@@ -114,7 +114,7 @@ class PackageController extends Controller
             'status' => 'required|boolean',
 
             'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:4096',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
 
             'items' => 'required|array|min:1',
             'items.*.name' => 'required|string|max:255',

@@ -19,7 +19,9 @@ use App\Http\Controllers\ReporterController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StockMoneyController;
 use App\Http\Controllers\UserController;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -193,17 +195,47 @@ Route::post('/order/store', [OrderController::class, 'store'])->name('order.stor
 Route::get('/saradesh/{division?}', [UserController::class, 'home'])->name('saradesh');
 
 Route::get('/prayer-times', function () {
-    $response = Http::get('https://api.aladhan.com/v1/timingsByCity', [
-        'city' => 'Dhaka',
-        'country' => 'Bangladesh',
-        'method' => 3,
-    ]);
-
-    return response()->json($response->json());
+    $date = Carbon::now('Asia/Dhaka')->format('d-m-Y');
+    $cacheKey = 'prayer_times_dhaka_' . $date;
+    $lastSuccessKey = 'prayer_times_dhaka_last_success';
+    $cachedData = Cache::get($cacheKey);
+    if ($cachedData) {
+        return response()->json($cachedData);
+    }
+    $fallbackData = Cache::get($lastSuccessKey);
+    try {
+        $response = Http::connectTimeout(5)->timeout(10)->retry(2, 500)
+            ->get(
+                "https://api.aladhan.com/v1/timingsByCity/{$date}",
+                [
+                    'city' => 'Dhaka',
+                    'country' => 'Bangladesh',
+                    'method' => 3,
+                ]
+            );
+        $response->throw();
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['data']['timings'])) {
+            throw new \Exception('Invalid prayer times API response.');
+        }
+        Cache::put($cacheKey, $data, now()->addHours(12));
+        Cache::put($lastSuccessKey, $data, now()->addDays(3));
+        return response()->json($data);
+    } catch (\Throwable $e) {
+        logger()->error('Prayer Times API Error', [
+            'message' => $e->getMessage(),
+        ]);
+        if ($fallbackData) {
+            return response()->json($fallbackData);
+        }
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Prayer times are temporarily unavailable.',
+        ], 503);
+    }
 });
 
 Route::get('/storage-link', function () {
     Artisan::call('storage:link');
-
     return redirect()->back()->with('status', 'Storage link created successfully!');
 });

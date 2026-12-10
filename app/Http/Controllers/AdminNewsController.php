@@ -127,7 +127,7 @@ class AdminNewsController extends Controller
             'language' => 'required',
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'categories' => 'required|array|min:1',
             'categories.*' => 'integer|exists:categories,id',
             'subcategories' => 'nullable|array',
@@ -205,7 +205,7 @@ class AdminNewsController extends Controller
             'language' => 'required',
             'title' => 'required|string|max:255',
             'description' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'categories' => 'required|array|min:1',
             'categories.*' => 'integer|exists:categories,id',
             'subcategories' => 'nullable|array',
@@ -323,9 +323,11 @@ class AdminNewsController extends Controller
         if ($news->status === 1) {
             // Marking as Published — record who published it
             $news->published_by = auth()->id();
+            $news->published_at = now();
         } else {
             // Reverting to Draft — clear publisher
             $news->published_by = null;
+            $news->published_at = null;
         }
 
         $news->save();

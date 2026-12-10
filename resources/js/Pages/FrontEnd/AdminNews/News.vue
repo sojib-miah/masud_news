@@ -1339,6 +1339,23 @@ async function updateStatus(newStatus) {
                                                 }}
                                             </p>
                                         </div>
+                                        <div
+                                            class="rounded-lg bg-slate-50 ring-1 ring-slate-200 p-2.5"
+                                        >
+                                            <p
+                                                class="text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                                            >
+                                                Division
+                                            </p>
+                                            <p
+                                                class="text-sm font-semibold text-slate-800 mt-1"
+                                            >
+                                                {{
+                                                    newsDetails.division_name ??
+                                                    "N/A"
+                                                }}
+                                            </p>
+                                        </div>
                                     </div>
 
                                     <!-- ==================== UPDATE STATUS PANEL ==================== -->

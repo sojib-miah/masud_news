@@ -55,6 +55,11 @@ class News extends Model
         return $this->belongsTo(User::class, 'published_by');
     }
 
+    public function publisher()
+    {
+        return $this->belongsTo(User::class, 'published_by');
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 1)
