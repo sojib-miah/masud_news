@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdController;
+use App\Http\Controllers\Admin\CourseAdminController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\LookupController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\UserChangePassword;
 use App\Http\Controllers\AdminNewsController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FrontEnd\ReporterCartController;
 use App\Http\Controllers\FrontEnd\FooterController;
 use App\Http\Controllers\FrontEnd\HeaderController;
@@ -25,6 +27,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
 Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
 Route::get('/all/pathocks', [PathockController::class, 'allPathocks'])->name('pathock.all');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{slug}', [CourseController::class, 'show'])->name('courses.show');
+    Route::get('/courses/{courseSlug}/watch/{video}', [CourseController::class, 'watch'])->name('courses.watch');
+    Route::get('/course-videos/{video}/stream', [CourseController::class, 'stream'])->name('courses.stream');
+    Route::post('/courses/{course}/purchase', [CourseController::class, 'purchase'])->name('courses.purchase');
+});
 
 Route::middleware(['auth', 'reporter.approved'])->group(function () {
     // Cart
@@ -44,6 +54,9 @@ Route::middleware(['auth', 'reporter.approved'])->group(function () {
 
     // Package details
     Route::get('/packages/{slug}', [\App\Http\Controllers\FrontEnd\PackageController::class, 'show'])->name('package.details');
+
+    // editor upload image 
+    Route::post('/editor/upload-image', [NewsController::class, 'uploadEditorImage'])->name('editor.uploadImage');
 });
 
 // backend admin route 
@@ -121,4 +134,18 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     // published by news routes
     Route::get('/published-news', [PublishedNewsController::class, 'index'])->name('publishedNews.index');
+
+    Route::get('/courses', [CourseAdminController::class, 'index'])->name('courses.index');
+    Route::post('/courses', [CourseAdminController::class, 'store'])->name('courses.store');
+    Route::post('/courses/{course}', [CourseAdminController::class, 'update'])->name('courses.update');
+    Route::delete('/courses/{course}', [CourseAdminController::class, 'destroy'])->name('courses.destroy');
+
+    Route::get('/courses/{course}/videos', [CourseAdminController::class, 'videos'])->name('courses.videos');
+    Route::post('/courses/{course}/videos', [CourseAdminController::class, 'storeVideo'])->name('courses.videos.store');
+    Route::put('/courses/videos/{video}', [CourseAdminController::class, 'updateVideo'])->name('courses.videos.update');
+    Route::delete('/courses/videos/{video}', [CourseAdminController::class, 'destroyVideo'])->name('courses.videos.destroy');
+
+    Route::get('/courses/purchases', [CourseAdminController::class, 'purchases'])->name('courses.purchases');
+    Route::post('/courses/purchases/{purchase}/approve', [CourseAdminController::class, 'approve'])->name('courses.purchases.approve');
+    Route::post('/courses/purchases/{purchase}/reject', [CourseAdminController::class, 'reject'])->name('courses.purchases.reject');
 });

@@ -51,3 +51,97 @@ cd /home/avnewsbd/public_html
 
 ///// add live server database 
 
+CREATE TABLE `courses` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `title` VARCHAR(255) NOT NULL,
+    `slug` VARCHAR(255) NOT NULL UNIQUE,
+    `description` TEXT NULL,
+    `thumbnail` VARCHAR(255) NULL,
+    `price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `preview_count` INT NOT NULL DEFAULT 2,
+    `status` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `course_videos` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `course_id` BIGINT UNSIGNED NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `description` TEXT NULL,
+    `video_path` VARCHAR(255) NOT NULL,
+    `thumbnail` VARCHAR(255) NULL,
+    `duration` VARCHAR(255) NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_preview` TINYINT(1) NOT NULL DEFAULT 0,
+    `status` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+
+    CONSTRAINT `course_videos_course_id_foreign`
+        FOREIGN KEY (`course_id`)
+        REFERENCES `courses` (`id`)
+        ON DELETE CASCADE
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `course_purchases` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `course_id` BIGINT UNSIGNED NOT NULL,
+    `amount` DECIMAL(10,2) NOT NULL,
+    `payment_method` VARCHAR(255) NULL,
+    `transaction_id` VARCHAR(255) NULL,
+    `payment_proof` VARCHAR(255) NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_note` TEXT NULL,
+    `approved_at` TIMESTAMP NULL DEFAULT NULL,
+    `approved_by` BIGINT UNSIGNED NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+
+    CONSTRAINT `course_purchases_user_id_foreign`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `course_purchases_course_id_foreign`
+        FOREIGN KEY (`course_id`)
+        REFERENCES `courses` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `course_purchases_approved_by_foreign`
+        FOREIGN KEY (`approved_by`)
+        REFERENCES `users` (`id`)
+        ON DELETE SET NULL
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `course_accesses` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `course_id` BIGINT UNSIGNED NOT NULL,
+    `granted_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `expires_at` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+
+    CONSTRAINT `course_accesses_user_id_foreign`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `course_accesses_course_id_foreign`
+        FOREIGN KEY (`course_id`)
+        REFERENCES `courses` (`id`)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+

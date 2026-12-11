@@ -152,4 +152,26 @@ class User extends Authenticatable
     {
         return $this->hasMany(News::class, 'published_by');
     }
+
+    public function coursePurchases()
+    {
+        return $this->hasMany(CoursePurchase::class);
+    }
+
+    public function courseAccess()
+    {
+        return $this->hasMany(CourseAccess::class);
+    }
+
+    public function hasCourseAccess(?int $courseId = null): bool
+    {
+        $q = $this->courseAccess();
+        if ($courseId) {
+            $q->where('course_id', $courseId);
+        }
+        return $q->where(function ($q) {
+            $q->whereNull('expires_at')
+                ->orWhere('expires_at', '>', now());
+        })->exists();
+    }
 }

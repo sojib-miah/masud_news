@@ -41,6 +41,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'locale' => SetLocale::class,
             'reporter.approved' => EnsureReporterApproved::class,
         ]);
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if ($request->is('admin') || $request->is('admin/*')) {
+                return route('login');
+            }
+            return route('user.login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Ad;
 use App\Models\Category;
 use App\Models\Comment;
-use App\Models\Footer;
 use App\Models\News;
 use App\Models\NewsUserView;
 use App\Models\NewsView;
@@ -13,8 +12,10 @@ use App\Models\SiteSetting;
 use App\Models\SubCategory;
 use App\Models\User;
 use App\Notifications\NewsStored;
+use App\Support\EditorImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -41,42 +42,63 @@ class NewsController extends Controller
             'schedule' => 'nullable|date',
         ]);
 
-        $imagePath = $request->hasFile('image')
-            ? $request->file('image')->store('images/news', 'public')
-            : null;
+        $allowedTags = '<p><br><b><strong><i><em><u><s><strike><ul><ol><li>'
+            . '<blockquote><pre><code><h1><h2><h3><h4><h5><h6>'
+            . '<a><img><table><thead><tbody><tr><td><th><hr><span><div>';
+
+        $description = strip_tags($request->description, $allowedTags);
+
+        $description = preg_replace(
+            '/<a\s+([^>]*?)href=/i',
+            '<a $1rel="noopener noreferrer" target="_blank" href=',
+            $description
+        );
 
         $tags = explode(',', $request->tag ?? '');
 
         $firstCategory = $request->categories[0] ?? null;
         $firstSubcategory = $request->subcategories[0] ?? null;
 
-        $news = News::create([
-            'language' => $request->language,
-            'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . time(),
-            'metatag' => $request->title,
-            'tag' => json_encode($tags),
-            'description' => $request->description,
-            'image' => $imagePath,
-            'division_name' => $request->division_name,
-            'imagenote' => $request->imagenote,
+        $imagePath = null;
 
-            'category_id' => $firstCategory,
-            'subcategory_id' => $firstSubcategory,
+        $news = DB::transaction(function () use ($request, $description, $tags, $firstCategory, $firstSubcategory, &$imagePath) {
+            // Promote editor images only when saving the news
+            $description = EditorImageStorage::promote($description);
 
-            'featured' => $request->featured === 'yes' ? 1 : 0,
-            'breaking' => $request->breaking === 'yes' ? 1 : 0,
-            'schedule' => $request->schedule ?: null,
-            'status' => 0,
-            'created_by' => Auth::id(),
-        ]);
+            // Featured image
+            $imagePath = $request->file('image')->store(
+                'images/news',
+                'public'
+            );
 
-        $news->categories()->sync($request->categories ?? []);
-        $news->subcategories()->sync($request->subcategories ?? []);
+            $news = News::create([
+                'language' => $request->language,
+                'title' => $request->title,
+                'slug' => Str::slug($request->title) . '-' . time(),
+                'metatag' => $request->title,
+                'tag' => json_encode($tags),
+                'description' => $description,
+                'image' => $imagePath,
+                'division_name' => $request->division_name,
+                'imagenote' => $request->imagenote,
+                'category_id' => $firstCategory,
+                'subcategory_id' => $firstSubcategory,
+                'featured' => $request->featured === 'yes' ? 1 : 0,
+                'breaking' => $request->breaking === 'yes' ? 1 : 0,
+                'schedule' => $request->schedule ?: null,
+                'status' => 0,
+                'created_by' => Auth::id(),
+            ]);
+
+            $news->categories()->sync($request->categories ?? []);
+            $news->subcategories()->sync($request->subcategories ?? []);
+
+            return $news;
+        });
 
         Auth::user()->increment('published_news', 1);
 
-        // Admins-দের notify (news জমা পড়েছে)
+        // Notify admins
         $admins = User::role('admin')->get();
 
         Notification::send($admins, new NewsStored(
@@ -84,7 +106,8 @@ class NewsController extends Controller
             message: "{$news->user->name} একটি নতুন নিউজ জমা দিয়েছেন: {$news->title}",
         ));
 
-        return redirect()->route('news.all')->with('status', 'News Created Successfully');
+        return redirect()->route('news.all')
+            ->with('status', 'News Created Successfully');
     }
 
     public function edit(News $news)
@@ -119,59 +142,149 @@ class NewsController extends Controller
             'schedule' => 'nullable|date',
         ]);
 
-        // Image
-        $imagePath = $news->image;
-        if ($request->hasFile('image')) {
-            if ($news->image && Storage::disk('public')->exists($news->image)) {
-                Storage::disk('public')->delete($news->image);
-            }
-            $imagePath = $request->file('image')->store('images/news', 'public');
-        }
+        $allowedTags = '<p><br><b><strong><i><em><u><s><strike><ul><ol><li>'
+            . '<blockquote><pre><code><h1><h2><h3><h4><h5><h6>'
+            . '<a><img><table><thead><tbody><tr><td><th><hr><span><div>';
+
+        $description = strip_tags($request->description, $allowedTags);
+
+        $description = preg_replace(
+            '/<a\s+([^>]*?)href=/i',
+            '<a $1rel="noopener noreferrer" target="_blank" href=',
+            $description
+        );
+
+        $oldDescription = $news->description;
+        $oldFeaturedImage = $news->image;
 
         $tags = explode(',', $request->tag ?? '');
 
         $firstCategory = $request->categories[0] ?? null;
         $firstSubcategory = $request->subcategories[0] ?? null;
 
-        $news->update([
-            'language' => $request->language,
-            'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . $news->id,
-            'metatag' => $request->title,
-            'tag' => json_encode($tags),
-            'description' => $request->description,
-            'image' => $imagePath,
+        $newImagePath = $oldFeaturedImage;
 
-            'category_id' => $firstCategory,
-            'subcategory_id' => $firstSubcategory,
+        DB::transaction(function () use ($request, $news, $description, $tags, $firstCategory, $firstSubcategory, &$newImagePath) {
+            // Promote temporary editor images
+            $description = EditorImageStorage::promote($description);
 
-            'featured' => $request->featured === 'yes' ? 1 : 0,
-            'breaking' => $request->breaking === 'yes' ? 1 : 0,
-            'division_name' => $request->division_name,
-            'imagenote' => $request->imagenote,
-            'schedule' => $request->schedule ?: null,   // ← NEW
-        ]);
+            // Replace featured image if new image uploaded
+            if ($request->hasFile('image')) {
+                $newImagePath = $request->file('image')->store(
+                    'images/news',
+                    'public'
+                );
+            }
 
-        $news->categories()->sync($request->categories ?? []);
-        $news->subcategories()->sync($request->subcategories ?? []);
+            $news->update([
+                'language' => $request->language,
+                'title' => $request->title,
+                'slug' => Str::slug($request->title) . '-' . $news->id,
+                'metatag' => $request->title,
+                'tag' => json_encode($tags),
+                'description' => $description,
+                'image' => $newImagePath,
+                'category_id' => $firstCategory,
+                'subcategory_id' => $firstSubcategory,
+                'featured' => $request->featured === 'yes' ? 1 : 0,
+                'breaking' => $request->breaking === 'yes' ? 1 : 0,
+                'division_name' => $request->division_name,
+                'imagenote' => $request->imagenote,
+                'schedule' => $request->schedule ?: null,
+            ]);
+
+            $news->categories()->sync($request->categories ?? []);
+            $news->subcategories()->sync($request->subcategories ?? []);
+        });
+
+        // Delete old featured image after successful update
+        if (
+            $request->hasFile('image') &&
+            $oldFeaturedImage &&
+            $oldFeaturedImage !== $newImagePath
+        ) {
+            Storage::disk('public')->delete($oldFeaturedImage);
+        }
+
+        // Delete old editor images that are no longer used
+        $oldEditorImages = EditorImageStorage::getEditorImages($oldDescription);
+        $newEditorImages = EditorImageStorage::getEditorImages($description);
+
+        $unusedImages = array_diff($oldEditorImages, $newEditorImages);
+
+        foreach ($unusedImages as $file) {
+            $filename = basename($file);
+
+            $usedElsewhere = News::where('id', '!=', $news->id)
+                ->where('description', 'like', '%' . $filename . '%')
+                ->exists();
+
+            if (!$usedElsewhere) {
+                Storage::disk('public')->delete($file);
+            }
+        }
 
         return redirect()->route('news.all')->with('status', 'News Updated Successfully');
     }
 
+
     public function destroy($id)
     {
         $news = News::findOrFail($id);
-        Comment::where('news_id', $news->id)->delete();
-        NewsUserView::where('news_id', $news->id)->delete();
-        NewsView::where('news_id', $news->id)->delete();
-        if ($news->image) {
-            Storage::disk('public')->delete($news->image);
+
+        $featuredImage = $news->image;
+        $editorImages = EditorImageStorage::getEditorImages(
+            $news->description ?? ''
+        );
+
+        DB::transaction(function () use ($news) {
+            Comment::where('news_id', $news->id)->delete();
+            NewsUserView::where('news_id', $news->id)->delete();
+            NewsView::where('news_id', $news->id)->delete();
+            $news->categories()->detach();
+            $news->subcategories()->detach();
+
+            $news->delete();
+        });
+
+        $disk = Storage::disk('public');
+
+        // Delete featured image
+        if ($featuredImage && $disk->exists($featuredImage)) {
+            $disk->delete($featuredImage);
         }
-        if ($news->audio) {
-            Storage::disk('public')->delete($news->audio);
+
+        // Delete editor images only if no other news uses them
+        foreach ($editorImages as $file) {
+            $filename = basename($file);
+
+            $usedElsewhere = News::where(
+                'description',
+                'like',
+                '%' . $filename . '%'
+            )->exists();
+
+            if (!$usedElsewhere && $disk->exists($file)) {
+                $disk->delete($file);
+            }
         }
-        $news->delete();
+
         return redirect()->back()->with('status', 'News deleted successfully');
+    }
+
+
+    public function uploadEditorImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
+        ]);
+
+        // Save temporarily
+        $path = $request->file('image')->store('temp/editor', 'public');
+
+        return response()->json([
+            'url' => Storage::disk('public')->url($path),
+        ]);
     }
 
     // all news

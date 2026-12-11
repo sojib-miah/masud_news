@@ -1,5 +1,12 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, computed } from "vue";
+import {
+    ref,
+    onMounted,
+    onBeforeUnmount,
+    watch,
+    computed,
+    nextTick,
+} from "vue";
 import { Editor, EditorContent } from "@tiptap/vue-3";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Underline } from "@tiptap/extension-underline";
@@ -14,6 +21,8 @@ import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
 import { Heading } from "@tiptap/extension-heading";
 import { CodeBlock } from "@tiptap/extension-code-block";
+import axios from "axios";
+import { route } from "ziggy-js";
 
 const props = defineProps({
     modelValue: { type: String, default: "" },
@@ -28,6 +37,11 @@ const showColorPicker = ref(false);
 const showTableMenu = ref(false);
 const isLinkPopupOpen = ref(false);
 const linkUrl = ref("");
+
+// Image state
+const showImageToolbar = ref(false);
+const imageAttrs = ref({ width: null, alignment: "center" });
+const imageInsertRange = ref(null);
 
 const colors = [
     "#000000",
@@ -48,6 +62,52 @@ const colors = [
     "#c026d3",
 ];
 
+/* ============================================================
+ * TipTap Image with width/alignment attributes
+ * ============================================================ */
+const CustomImage = Image.configure({
+    inline: false,
+    allowBase64: true,
+    HTMLAttributes: {
+        class: "editor-img",
+    },
+}).extend({
+    addAttributes() {
+        return {
+            ...this.parent?.(),
+
+            width: {
+                default: null,
+                parseHTML: (el) => {
+                    const styleWidth = el.style.width;
+                    const attrWidth = el.getAttribute("width");
+                    return styleWidth || attrWidth || null;
+                },
+                renderHTML: (attrs) => {
+                    if (!attrs.width) return {};
+                    const width = /^\d+$/.test(String(attrs.width))
+                        ? `${attrs.width}px`
+                        : attrs.width;
+                    return {
+                        style: `width: ${width}; height: auto;`,
+                    };
+                },
+            },
+
+            alignment: {
+                default: "center",
+                parseHTML: (el) => el.getAttribute("data-align") || "center",
+                renderHTML: (attrs) => ({
+                    "data-align": attrs.alignment || "center",
+                }),
+            },
+        };
+    },
+});
+
+/* ============================================================
+ * Editor init
+ * ============================================================ */
 onMounted(() => {
     editor.value = new Editor({
         content: props.modelValue,
@@ -69,9 +129,7 @@ onMounted(() => {
             TextAlign.configure({ types: ["heading", "paragraph"] }),
             TextStyle,
             Color,
-            Image.configure({
-                HTMLAttributes: { class: "editor-img" },
-            }),
+            CustomImage,
             Table.configure({ resizable: true }),
             TableRow,
             TableCell,
@@ -82,17 +140,33 @@ onMounted(() => {
         onUpdate: ({ editor }) => {
             emit("update:modelValue", editor.getHTML());
         },
+        onSelectionUpdate: () => {
+            refreshImageToolbar();
+        },
         editorProps: {
             attributes: {
                 class: "prose-editor focus:outline-none",
             },
         },
     });
+
+    // Selection change listeners
+    editor.value.on("selectionUpdate", refreshImageToolbar);
+    editor.value.on("blur", () => {
+        setTimeout(() => {
+            if (!document.activeElement?.closest?.(".image-toolbar")) {
+                showImageToolbar.value = false;
+            }
+        }, 200);
+    });
+
+    document.addEventListener("mousedown", handleClickOutside);
 });
 
 onBeforeUnmount(() => {
     editor.value?.destroy();
     document.body.style.overflow = "auto";
+    document.removeEventListener("mousedown", handleClickOutside);
 });
 
 watch(
@@ -104,11 +178,19 @@ watch(
     },
 );
 
-// ============= COMMANDS =============
-const cmd = (action) => editor.value?.chain().focus()[action]().run();
+/* ============================================================
+ * Commands
+ * ============================================================ */
+const cmd = (action, options = undefined) => {
+    const chain = editor.value?.chain().focus();
+    if (!chain || typeof chain[action] !== "function") return;
+    return (
+        options === undefined ? chain[action]() : chain[action](options)
+    ).run();
+};
 const align = (pos) => editor.value?.chain().focus().setTextAlign(pos).run();
-const active = (name) => (editor.value?.isActive(name) ? "is-active" : "");
-const can = (name) => editor.value?.can().chain().focus()[name]().run();
+const active = (name, attrs = undefined) =>
+    editor.value?.isActive(name, attrs) ? "is-active" : "";
 
 const setColor = (color) => {
     editor.value?.chain().focus().setColor(color).run();
@@ -125,6 +207,9 @@ const toggleTableMenu = () => {
     showColorPicker.value = false;
 };
 
+/* ============================================================
+ * Link
+ * ============================================================ */
 const addLink = () => {
     if (isLinkPopupOpen.value) {
         isLinkPopupOpen.value = false;
@@ -154,17 +239,128 @@ const removeLink = () => {
     isLinkPopupOpen.value = false;
 };
 
-const addImage = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-        editor.value?.chain().focus().setImage({ src: reader.result }).run();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-};
+/* ============================================================
+ * Image upload + image formatting
+ * ============================================================ */
 
+function rememberImageSelection() {
+    if (!editor.value) return;
+
+    const selection = editor.value.state.selection;
+
+    // If an existing image is selected, insert the next image after it.
+    if (selection.node?.type?.name === "image") {
+        imageInsertRange.value = { from: selection.to, to: selection.to };
+    } else {
+        imageInsertRange.value = { from: selection.from, to: selection.to };
+    }
+}
+
+async function addImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image file.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        alert("Image size must be 2 MB or less.");
+        e.target.value = "";
+        return;
+    }
+
+    const savedRange = imageInsertRange.value;
+    const editorInstance = editor.value;
+
+    try {
+        const fd = new FormData();
+        fd.append("image", file);
+
+        const { data } = await axios.post(route("editor.uploadImage"), fd, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (!data?.url) throw new Error("Upload response URL is missing.");
+
+        // Insert a separate image node. Never replace the complete editor HTML.
+        const docSize = editorInstance.state.doc.content.size;
+        let from = savedRange?.from ?? editorInstance.state.selection.from;
+        let to = savedRange?.to ?? editorInstance.state.selection.to;
+
+        from = Math.max(0, Math.min(from, docSize));
+        to = Math.max(from, Math.min(to, docSize));
+
+        editorInstance
+            .chain()
+            .focus()
+            .insertContentAt(
+                { from, to },
+                {
+                    type: "image",
+                    attrs: {
+                        src: data.url,
+                        alt: file.name,
+                        title: file.name,
+                        width: null,
+                        alignment: "center",
+                    },
+                },
+            )
+            .run();
+
+        imageInsertRange.value = null;
+    } catch (err) {
+        console.error("Image upload failed:", err);
+        alert(
+            err.response?.data?.errors?.image?.[0] ||
+                err.response?.data?.message ||
+                "Image upload failed. Please try again.",
+        );
+    } finally {
+        e.target.value = "";
+    }
+}
+
+function refreshImageToolbar() {
+    if (!editor.value) return;
+
+    if (editor.value.isActive("image")) {
+        const attrs = editor.value.getAttributes("image");
+        imageAttrs.value = {
+            width: attrs.width || null,
+            alignment: attrs.alignment || "center",
+        };
+        showImageToolbar.value = true;
+    } else {
+        showImageToolbar.value = false;
+    }
+}
+
+function setImageWidth(width) {
+    editor.value?.chain().focus().updateAttributes("image", { width }).run();
+    imageAttrs.value.width = width;
+}
+
+function setImageAlign(align) {
+    editor.value
+        ?.chain()
+        .focus()
+        .updateAttributes("image", { alignment: align })
+        .run();
+    imageAttrs.value.alignment = align;
+}
+
+function deleteImage() {
+    editor.value?.chain().focus().deleteSelection().run();
+    showImageToolbar.value = false;
+}
+
+/* ============================================================
+ * Table
+ * ============================================================ */
 const addTable = (rows = 3, cols = 3) => {
     editor.value
         ?.chain()
@@ -179,12 +375,17 @@ const addTableCol = () => editor.value?.chain().focus().addColumnAfter().run();
 const deleteTable = () => editor.value?.chain().focus().deleteTable().run();
 const isInTable = computed(() => editor.value?.isActive("table"));
 
+/* ============================================================
+ * Fullscreen
+ * ============================================================ */
 const toggleFullscreen = () => {
     isFullscreen.value = !isFullscreen.value;
     document.body.style.overflow = isFullscreen.value ? "hidden" : "auto";
 };
 
-// Word / character counters
+/* ============================================================
+ * Counters
+ * ============================================================ */
 const wordCount = computed(() => {
     if (!editor.value) return 0;
     const text = editor.value.getText().trim();
@@ -195,7 +396,9 @@ const charCount = computed(() => {
     return editor.value.getText().length;
 });
 
-// Close popovers when clicking outside
+/* ============================================================
+ * Click outside
+ * ============================================================ */
 function handleClickOutside(e) {
     const target = e.target;
     if (!target.closest(".editor-toolbar")) {
@@ -204,11 +407,6 @@ function handleClickOutside(e) {
         isLinkPopupOpen.value = false;
     }
 }
-
-onMounted(() => document.addEventListener("mousedown", handleClickOutside));
-onBeforeUnmount(() =>
-    document.removeEventListener("mousedown", handleClickOutside),
-);
 </script>
 
 <template>
@@ -237,7 +435,7 @@ onBeforeUnmount(() =>
                 </button>
             </div>
 
-            <!-- Heading / Paragraph -->
+            <!-- Headings -->
             <div class="tb-group">
                 <button
                     type="button"
@@ -253,7 +451,6 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('heading', { level: 1 })"
                     @click="cmd('toggleHeading', { level: 1 })"
-                    title="Heading 1"
                 >
                     H1
                 </button>
@@ -262,7 +459,6 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('heading', { level: 2 })"
                     @click="cmd('toggleHeading', { level: 2 })"
-                    title="Heading 2"
                 >
                     H2
                 </button>
@@ -271,7 +467,6 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('heading', { level: 3 })"
                     @click="cmd('toggleHeading', { level: 3 })"
-                    title="Heading 3"
                 >
                     H3
                 </button>
@@ -284,7 +479,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('bold')"
                     @click="cmd('toggleBold')"
-                    title="Bold (Ctrl+B)"
+                    title="Bold"
                 >
                     <i class="fa-solid fa-bold"></i>
                 </button>
@@ -293,7 +488,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('italic')"
                     @click="cmd('toggleItalic')"
-                    title="Italic (Ctrl+I)"
+                    title="Italic"
                 >
                     <i class="fa-solid fa-italic"></i>
                 </button>
@@ -302,7 +497,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('underline')"
                     @click="cmd('toggleUnderline')"
-                    title="Underline (Ctrl+U)"
+                    title="Underline"
                 >
                     <i class="fa-solid fa-underline"></i>
                 </button>
@@ -311,7 +506,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active('strike')"
                     @click="cmd('toggleStrike')"
-                    title="Strikethrough"
+                    title="Strike"
                 >
                     <i class="fa-solid fa-strikethrough"></i>
                 </button>
@@ -327,7 +522,6 @@ onBeforeUnmount(() =>
                 >
                     <i class="fa-solid fa-palette"></i>
                 </button>
-
                 <div v-if="showColorPicker" class="tb-popover color-popover">
                     <p class="popover-title">Text Color</p>
                     <div class="color-grid">
@@ -365,7 +559,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active({ textAlign: 'left' })"
                     @click="align('left')"
-                    title="Align left"
+                    title="Left"
                 >
                     <i class="fa-solid fa-align-left"></i>
                 </button>
@@ -374,7 +568,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active({ textAlign: 'center' })"
                     @click="align('center')"
-                    title="Align center"
+                    title="Center"
                 >
                     <i class="fa-solid fa-align-center"></i>
                 </button>
@@ -383,7 +577,7 @@ onBeforeUnmount(() =>
                     class="tb-btn"
                     :class="active({ textAlign: 'right' })"
                     @click="align('right')"
-                    title="Align right"
+                    title="Right"
                 >
                     <i class="fa-solid fa-align-right"></i>
                 </button>
@@ -449,7 +643,6 @@ onBeforeUnmount(() =>
                 >
                     <i class="fa-solid fa-link"></i>
                 </button>
-
                 <div v-if="isLinkPopupOpen" class="tb-popover link-popover">
                     <p class="popover-title">Insert Link</p>
                     <input
@@ -478,9 +671,13 @@ onBeforeUnmount(() =>
                 </div>
             </div>
 
-            <!-- Image -->
+            <!-- Image upload -->
             <div class="tb-group">
-                <label class="tb-btn" title="Insert image">
+                <label
+                    class="tb-btn cursor-pointer"
+                    title="Insert image"
+                    @click="rememberImageSelection"
+                >
                     <i class="fa-regular fa-image"></i>
                     <input
                         type="file"
@@ -501,7 +698,6 @@ onBeforeUnmount(() =>
                 >
                     <i class="fa-solid fa-table"></i>
                 </button>
-
                 <div v-if="showTableMenu" class="tb-popover table-popover">
                     <p class="popover-title">Table</p>
                     <div class="table-grid">
@@ -548,7 +744,7 @@ onBeforeUnmount(() =>
                 </div>
             </div>
 
-            <!-- Horizontal rule / clear formatting -->
+            <!-- HR / Clear -->
             <div class="tb-group">
                 <button
                     type="button"
@@ -604,6 +800,97 @@ onBeforeUnmount(() =>
             "
         >
             <EditorContent :editor="editor" class="editor-content" />
+        </div>
+
+        <!-- ==================== IMAGE FLOATING TOOLBAR ==================== -->
+        <div v-if="showImageToolbar" class="image-toolbar" @mousedown.prevent>
+            <span class="toolbar-label">Size</span>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.width === '25%' }"
+                @click="setImageWidth('25%')"
+            >
+                25%
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.width === '50%' }"
+                @click="setImageWidth('50%')"
+            >
+                50%
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.width === '75%' }"
+                @click="setImageWidth('75%')"
+            >
+                75%
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.width === '100%' }"
+                @click="setImageWidth('100%')"
+            >
+                100%
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': !imageAttrs.width }"
+                @click="setImageWidth(null)"
+            >
+                Auto
+            </button>
+
+            <span class="toolbar-sep"></span>
+
+            <span class="toolbar-label">Align</span>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.alignment === 'left' }"
+                @click="setImageAlign('left')"
+                title="Left"
+            >
+                <i class="fa-solid fa-align-left"></i>
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.alignment === 'center' }"
+                @click="setImageAlign('center')"
+                title="Center"
+            >
+                <i class="fa-solid fa-align-center"></i>
+            </button>
+            <button
+                type="button"
+                class="tb-btn"
+                :class="{ 'is-active': imageAttrs.alignment === 'right' }"
+                @click="setImageAlign('right')"
+                title="Right"
+            >
+                <i class="fa-solid fa-align-right"></i>
+            </button>
+
+            <span class="toolbar-sep"></span>
+
+            <button
+                type="button"
+                class="tb-btn text-red-600"
+                @click="deleteImage"
+                title="Delete image"
+            >
+                <i class="fa-solid fa-trash"></i>
+            </button>
+
+            <span class="ml-auto text-[11px] text-slate-400 italic">
+                Select an image to resize or align it
+            </span>
         </div>
 
         <!-- ==================== FOOTER ==================== -->
@@ -762,17 +1049,14 @@ onBeforeUnmount(() =>
     letter-spacing: 0.5px;
 }
 
-/* Color popover */
 .color-popover {
     min-width: 200px;
 }
-
 .color-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     gap: 4px;
 }
-
 .color-swatch {
     width: 20px;
     height: 20px;
@@ -781,19 +1065,16 @@ onBeforeUnmount(() =>
     cursor: pointer;
     transition: transform 0.15s;
 }
-
 .color-swatch:hover {
     transform: scale(1.15);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-
 .color-custom {
     margin-top: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
 }
-
 .color-custom input[type="color"] {
     width: 34px;
     height: 26px;
@@ -802,7 +1083,6 @@ onBeforeUnmount(() =>
     cursor: pointer;
     padding: 2px;
 }
-
 .color-reset {
     width: 100%;
     margin-top: 8px;
@@ -815,16 +1095,13 @@ onBeforeUnmount(() =>
     border-radius: 5px;
     cursor: pointer;
 }
-
 .color-reset:hover {
     background: #f1f5f9;
 }
 
-/* Link popover */
 .link-popover {
     min-width: 260px;
 }
-
 .link-input {
     width: 100%;
     padding: 6px 10px;
@@ -834,12 +1111,10 @@ onBeforeUnmount(() =>
     outline: none;
     transition: border-color 0.2s;
 }
-
 .link-input:focus {
     border-color: #00930c;
     box-shadow: 0 0 0 2px rgba(0, 147, 12, 0.1);
 }
-
 .pop-btn {
     flex: 1;
     padding: 6px 10px;
@@ -852,32 +1127,26 @@ onBeforeUnmount(() =>
     cursor: pointer;
     transition: background 0.15s;
 }
-
 .pop-btn:hover {
     background: #f1f5f9;
 }
-
 .pop-btn.primary {
     background: linear-gradient(135deg, #00930c, #00b515);
     color: #fff;
     border-color: #00930c;
 }
-
 .pop-btn.primary:hover {
     background: linear-gradient(135deg, #007b0a, #009313);
 }
 
-/* Table popover */
 .table-popover {
     min-width: 200px;
 }
-
 .table-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 3px;
 }
-
 .table-cell-btn {
     width: 36px;
     height: 24px;
@@ -887,12 +1156,10 @@ onBeforeUnmount(() =>
     cursor: pointer;
     transition: all 0.15s;
 }
-
 .table-cell-btn:hover {
     background: #00930c;
     border-color: #00930c;
 }
-
 .table-action {
     display: flex;
     align-items: center;
@@ -908,11 +1175,9 @@ onBeforeUnmount(() =>
     text-align: left;
     transition: background 0.15s;
 }
-
 .table-action:hover:not(:disabled) {
     background: #f1f5f9;
 }
-
 .table-action:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -922,6 +1187,7 @@ onBeforeUnmount(() =>
 .editor-content-area {
     cursor: text;
     background: #fff;
+    position: relative;
 }
 
 .editor-content {
@@ -929,7 +1195,38 @@ onBeforeUnmount(() =>
 }
 
 .premium-editor.is-fullscreen .editor-content {
-    min-height: calc(100vh - 160px);
+    min-height: calc(100vh - 200px);
+}
+
+/* ============ IMAGE TOOLBAR ============ */
+.image-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background: #f0fdf4;
+    border-top: 1px solid #bbf7d0;
+    border-bottom: 1px solid #bbf7d0;
+    flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    box-shadow: 0 -2px 8px rgba(0, 147, 12, 0.06);
+}
+
+.image-toolbar .toolbar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #166534;
+    text-transform: uppercase;
+    margin-right: 4px;
+}
+
+.image-toolbar .toolbar-sep {
+    width: 1px;
+    height: 20px;
+    background: #bbf7d0;
+    margin: 0 6px;
 }
 
 /* ============ FOOTER ============ */
@@ -943,7 +1240,6 @@ onBeforeUnmount(() =>
     font-size: 11px;
 }
 
-/* ============ ERROR ============ */
 .editor-error {
     color: #dc2626;
     font-size: 12px;
@@ -975,7 +1271,9 @@ onBeforeUnmount(() =>
 }
 </style>
 
-<!-- Global ProseMirror styles (not scoped) -->
+<!-- ============================================================
+ * Global ProseMirror styles (NOT scoped) — required for content
+ * ============================================================ -->
 <style>
 .prose-editor {
     min-height: 260px;
@@ -986,12 +1284,12 @@ onBeforeUnmount(() =>
     line-height: 1.7;
     color: #1e293b;
     outline: none;
+    position: relative;
 }
 
 .prose-editor > * + * {
     margin-top: 12px;
 }
-
 .prose-editor p {
     margin: 0;
     min-height: 1.5em;
@@ -1004,7 +1302,6 @@ onBeforeUnmount(() =>
     line-height: 1.25;
     margin-top: 20px;
 }
-
 .prose-editor h2 {
     font-size: 22px;
     font-weight: 700;
@@ -1012,7 +1309,6 @@ onBeforeUnmount(() =>
     line-height: 1.3;
     margin-top: 18px;
 }
-
 .prose-editor h3 {
     font-size: 18px;
     font-weight: 700;
@@ -1026,19 +1322,15 @@ onBeforeUnmount(() =>
     padding-left: 24px;
     margin: 0;
 }
-
 .prose-editor ul {
     list-style: disc;
 }
-
 .prose-editor ol {
     list-style: decimal;
 }
-
 .prose-editor li {
     margin: 4px 0;
 }
-
 .prose-editor li > p {
     margin: 0;
 }
@@ -1072,7 +1364,6 @@ onBeforeUnmount(() =>
     font-size: 13px;
     font-family: "JetBrains Mono", "Fira Code", monospace;
 }
-
 .prose-editor pre code {
     background: transparent;
     color: inherit;
@@ -1087,11 +1378,13 @@ onBeforeUnmount(() =>
     cursor: pointer;
     transition: color 0.15s;
 }
-
 .prose-editor a:hover {
     color: #0369a1;
 }
 
+/* ============================================================
+ * IMAGE — the important part
+ * ============================================================ */
 .prose-editor img,
 .prose-editor .editor-img {
     max-width: 100%;
@@ -1099,15 +1392,50 @@ onBeforeUnmount(() =>
     border-radius: 8px;
     border: 1px solid #e2e8f0;
     display: block;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition:
+        outline 0.15s,
+        box-shadow 0.15s;
+    /* NOT setting max-height — user controls size */
 }
 
+/* Selected image highlight */
+.prose-editor img.ProseMirror-selectednode {
+    outline: 3px solid #00930c;
+    outline-offset: 2px;
+    box-shadow: 0 4px 16px rgba(0, 147, 12, 0.2);
+}
+
+/* Alignment via data-align attribute */
+.prose-editor img[data-align="left"] {
+    margin-left: 0;
+    margin-right: auto;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+.prose-editor img[data-align="center"] {
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+.prose-editor img[data-align="right"] {
+    margin-left: auto;
+    margin-right: 0;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+/* ============================================================
+ * Tables / HR / Misc
+ * ============================================================ */
 .prose-editor hr {
     border: none;
     border-top: 2px solid #e2e8f0;
     margin: 20px 0;
 }
 
-/* Tables */
 .prose-editor table {
     width: 100%;
     border-collapse: collapse;
@@ -1116,7 +1444,6 @@ onBeforeUnmount(() =>
     overflow: hidden;
     table-layout: fixed;
 }
-
 .prose-editor th,
 .prose-editor td {
     border: 1px solid #e2e8f0;
@@ -1125,14 +1452,12 @@ onBeforeUnmount(() =>
     position: relative;
     min-width: 60px;
 }
-
 .prose-editor th {
     background: #f8fafc;
     font-weight: 700;
     color: #334155;
     text-align: left;
 }
-
 .prose-editor td {
     background: #fff;
 }
@@ -1144,7 +1469,6 @@ onBeforeUnmount(() =>
     background: rgba(0, 147, 12, 0.1);
     pointer-events: none;
 }
-
 .prose-editor .column-resize-handle {
     position: absolute;
     right: -2px;
@@ -1154,7 +1478,6 @@ onBeforeUnmount(() =>
     background: #00930c;
     pointer-events: none;
 }
-
 .prose-editor.resize-cursor {
     cursor: col-resize;
 }
@@ -1168,12 +1491,10 @@ onBeforeUnmount(() =>
     pointer-events: none;
 }
 
-/* Selection */
 .prose-editor ::selection {
     background: rgba(0, 147, 12, 0.2);
 }
 
-/* Scrollbar inside fullscreen */
 .editor-content-area::-webkit-scrollbar {
     width: 8px;
 }
