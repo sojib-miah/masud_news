@@ -124,7 +124,7 @@ watch(
     <section
         class="py-6 sm:py-8 bg-slate-50 font-['Hind_Siliguri','Roboto',sans-serif]"
     >
-        <div class="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
+        <div class="container mx-auto px-3 sm:px-4 lg:px-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
                 <!-- ==================================================
                      LEFT: NEWS + TABS (2/3 on desktop)

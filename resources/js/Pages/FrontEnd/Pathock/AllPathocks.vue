@@ -63,8 +63,8 @@ function onImgError(e) {
 <template>
     <Head title="All Pathocks" />
     <Layout>
-        <div class="p-4 sm:p-6 lg:p-8 font-robo bg-slate-50 min-h-screen">
-            <div class="max-w-7xl mx-auto">
+        <div class="py-6 sm:py-8 font-robo bg-slate-50">
+            <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <!-- Header -->
                 <div
                     class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8"

@@ -144,7 +144,7 @@ onUnmounted(() => {
                         </p>
                         <!-- :href="$page.props.auth.user ? route('courses.index') : route('user.login')"  -->
                         <Link
-                            :href="route('courses.index')"
+                            :href="route('training.index')"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white text-[11px] font-bold rounded-lg shadow-[0_3px_10px_rgba(37,99,235,0.25)] hover:shadow-[0_5px_14px_rgba(37,99,235,0.35)] transition-all hover:-translate-y-[1px]"
                         >
                             <i class="fa-solid fa-play text-[10px]"></i>

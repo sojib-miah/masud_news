@@ -193,7 +193,7 @@ const addToCart = (product) => {
             </div>
 
             <!-- ==================== PRODUCTS SECTION ==================== -->
-            <section>
+            <section class="bg-slate-200 p-8 rounded-lg">
                 <div class="flex items-center justify-between mb-3 sm:mb-4">
                     <div class="flex items-center gap-2">
                         <span

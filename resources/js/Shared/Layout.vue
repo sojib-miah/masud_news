@@ -1,5 +1,5 @@
 <script setup>
-import { usePage, Link } from "@inertiajs/vue3";
+import { usePage, Link, router } from "@inertiajs/vue3";
 import RecursiveMenu from "@/Shared/RecursiveMenu.vue";
 import { route } from "ziggy-js";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -75,6 +75,16 @@ onMounted(() => {
             }
         }
     }, 200);
+
+    const removeStartListener = router.on("start", () => {
+        if (typeof document !== "undefined") {
+            document.body.style.overflow = "";
+        }
+    });
+
+    onUnmounted(() => {
+        removeStartListener();
+    });
 });
 
 onUnmounted(() => {
@@ -86,6 +96,9 @@ watch(
     () => page.url,
     () => {
         mobileMenuOpen.value = false;
+        if (typeof document !== "undefined") {
+            document.body.style.overflow = "";
+        }
     },
 );
 
@@ -105,7 +118,9 @@ function newTab(e) {
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col bg-slate-50">
+    <div
+        class="min-h-screen flex flex-col bg-slate-50 relative w-full overflow-x-hidden"
+    >
         <!-- ==================== TOP HEADER ==================== -->
         <header
             class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm"
@@ -177,7 +192,7 @@ function newTab(e) {
 
                     <div class="flex items-center gap-1 sm:gap-2">
                         <Language class="hidden" />
-                        <DarkModeToggle />
+                        <DarkModeToggle class="hidden md:block" />
                         <Header />
                         <Notification />
                     </div>
@@ -364,9 +379,7 @@ function newTab(e) {
             </Teleport>
 
             <!-- ==================== MAIN ==================== -->
-            <main
-                class="flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-6 overflow-y-auto"
-            >
+            <main class="flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-6">
                 <slot />
             </main>
         </div>
@@ -403,6 +416,6 @@ function newTab(e) {
 
         <!-- ==================== GLOBAL PANELS ==================== -->
         <AccessibilityPanel />
-        <FontSizeBar />
+        <FontSizeBar class="hidden md:block" />
     </div>
 </template>

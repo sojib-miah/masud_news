@@ -22,6 +22,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PathockController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 // frontend route 
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
@@ -58,6 +59,11 @@ Route::middleware(['auth', 'reporter.approved'])->group(function () {
     // editor upload image 
     Route::post('/editor/upload-image', [NewsController::class, 'uploadEditorImage'])->name('editor.uploadImage');
 });
+
+// training route 
+Route::get('/training', function () {
+    return Inertia::render('FrontEnd/Training/Index');
+})->middleware(['auth'])->name('training.index');
 
 // backend admin route 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {

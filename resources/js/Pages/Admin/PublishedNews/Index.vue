@@ -91,7 +91,7 @@ function fmtDateTime(d) {
     <Head title="Published News" />
     <Layout>
         <Breadcrumb />
-        <div class="max-w-7xl mx-auto">
+        <div>
             <!-- Header -->
             <div class="mb-6">
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">

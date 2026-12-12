@@ -130,7 +130,7 @@ function formatDateTime(d) {
         />
 
         <div class="min-h-screen bg-slate-50">
-            <div class="max-w-7xl mx-auto space-y-5">
+            <div class="space-y-5">
                 <!-- ==================== HEADER ==================== -->
                 <div
                     class="bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl shadow-xl overflow-hidden"

@@ -47,10 +47,8 @@ const sidebarOpen = ref(false);
             type="success"
         />
 
-        <div
-            class="min-h-screen bg-slate-50 py-6 sm:py-8 lg:py-12 px-3 sm:px-4"
-        >
-            <div class="max-w-7xl mx-auto">
+        <div class="py-6 sm:py-8 bg-slate-50 font-robo">
+            <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <!-- Page Header -->
                 <div class="mb-6 sm:mb-8">
                     <h1
