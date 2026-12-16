@@ -51,5 +51,107 @@ cd /home/avnewsbd/public_html
 
 ///// add live server database 
 
+CREATE TABLE `training_settings` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `training_fee` DECIMAL(10,2) NOT NULL DEFAULT 1000.00,
+    `commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 10.00,
+    `iframe_key` VARCHAR(255) DEFAULT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `training_accesses` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `student_uid` CHAR(36) NOT NULL,
+    `amount` DECIMAL(10,2) NOT NULL,
+    `payment_method` ENUM('cod', 'bkash', 'nagad', 'rocket') NOT NULL,
+    `transaction_id` VARCHAR(255) DEFAULT NULL,
+    `payment_screenshot` VARCHAR(255) DEFAULT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_note` TEXT DEFAULT NULL,
+    `approved_at` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
 
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `training_accesses_student_uid_unique` (`student_uid`),
+    UNIQUE KEY `training_accesses_user_id_unique` (`user_id`),
+
+    CONSTRAINT `training_accesses_user_id_foreign`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `training_referrals` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `referral_code` VARCHAR(255) NOT NULL,
+    `referred_by` BIGINT UNSIGNED DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+
+    PRIMARY KEY (`id`),
+
+    UNIQUE KEY `training_referrals_user_id_unique` (`user_id`),
+    UNIQUE KEY `training_referrals_referral_code_unique` (`referral_code`),
+
+    KEY `training_referrals_referred_by_index` (`referred_by`),
+
+    CONSTRAINT `training_referrals_user_id_foreign`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `training_referrals_referred_by_foreign`
+        FOREIGN KEY (`referred_by`)
+        REFERENCES `users` (`id`)
+        ON DELETE SET NULL
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `training_commissions` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `enrollment_id` BIGINT UNSIGNED NOT NULL,
+    `referrer_id` BIGINT UNSIGNED NOT NULL,
+    `buyer_id` BIGINT UNSIGNED NOT NULL,
+    `purchase_amount` DECIMAL(10,2) NOT NULL,
+    `commission_rate` DECIMAL(5,2) NOT NULL,
+    `commission_amount` DECIMAL(10,2) NOT NULL,
+    `status` ENUM('credited', 'reversed') NOT NULL DEFAULT 'credited',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+
+    PRIMARY KEY (`id`),
+
+    UNIQUE KEY `training_commissions_enrollment_id_unique` (`enrollment_id`),
+    KEY `training_commissions_referrer_id_index` (`referrer_id`),
+
+    CONSTRAINT `training_commissions_enrollment_id_foreign`
+        FOREIGN KEY (`enrollment_id`)
+        REFERENCES `training_accesses` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `training_commissions_referrer_id_foreign`
+        FOREIGN KEY (`referrer_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `training_commissions_buyer_id_foreign`
+        FOREIGN KEY (`buyer_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;

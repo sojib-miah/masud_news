@@ -174,4 +174,34 @@ class User extends Authenticatable
                 ->orWhere('expires_at', '>', now());
         })->exists();
     }
+
+    public function trainingAccess()
+    {
+        return $this->hasOne(
+            TrainingAccess::class
+        );
+    }
+
+    public function trainingReferral()
+    {
+        return $this->hasOne(
+            TrainingReferral::class
+        );
+    }
+
+    public function trainingCommissions()
+    {
+        return $this->hasMany(
+            TrainingCommission::class,
+            'referrer_id'
+        );
+    }
+
+    public function getTrainingWalletAttribute()
+    {
+        return $this->trainingCommissions()
+            ->where('status', 'credited')
+            ->sum('commission_amount');
+    }
+    // $user->training_wallet
 }

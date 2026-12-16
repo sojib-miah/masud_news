@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PublishedNewsController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
+use App\Http\Controllers\Admin\TrainingAdminController;
 use App\Http\Controllers\Admin\UserChangePassword;
 use App\Http\Controllers\AdminNewsController;
 use App\Http\Controllers\CourseController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\FrontEnd\VideoController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PathockController;
+use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -59,11 +61,6 @@ Route::middleware(['auth', 'reporter.approved'])->group(function () {
     // editor upload image 
     Route::post('/editor/upload-image', [NewsController::class, 'uploadEditorImage'])->name('editor.uploadImage');
 });
-
-// training route 
-Route::get('/training', function () {
-    return Inertia::render('FrontEnd/Training/Index');
-})->middleware(['auth'])->name('training.index');
 
 // backend admin route 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
@@ -154,4 +151,23 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/courses/purchases', [CourseAdminController::class, 'purchases'])->name('courses.purchases');
     Route::post('/courses/purchases/{purchase}/approve', [CourseAdminController::class, 'approve'])->name('courses.purchases.approve');
     Route::post('/courses/purchases/{purchase}/reject', [CourseAdminController::class, 'reject'])->name('courses.purchases.reject');
+});
+
+// training route 
+Route::middleware(['auth'])->group(function () {
+    // User Training
+    Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
+    Route::post('/training/apply', [TrainingController::class, 'apply'])->name('training.apply');
+    Route::get('/training/classroom', [TrainingController::class, 'classroom'])->name('training.classroom');
+
+    // Admin Training
+    // Replace "admin" with the admin middleware alias used in your project.
+    Route::prefix('admin/training')->name('admin.training.')->group(function () {
+        Route::get('/', [TrainingAdminController::class, 'index'])->name('index');
+        Route::post('/{trainingAccess}/approve', [TrainingAdminController::class, 'approve'])->name('approve');
+        Route::post('/{trainingAccess}/reject', [TrainingAdminController::class, 'reject'])->name('reject');
+        Route::get('/settings', [TrainingAdminController::class, 'settings'])->name('settings');
+        Route::put('/settings', [TrainingAdminController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/{trainingAccess}/screenshot', [TrainingAdminController::class, 'screenshot'])->name('screenshot');
+    });
 });

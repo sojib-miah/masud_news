@@ -1,7 +1,6 @@
 <script setup>
-import { Head, Link } from "@inertiajs/vue3";
+import { Head, Link, useForm } from "@inertiajs/vue3";
 import Layout from "@/Components/Layout.vue";
-import { useForm } from "@inertiajs/vue3";
 import FlashMessage from "@/Shared/FlashMessage.vue";
 import { computed, ref } from "vue";
 
