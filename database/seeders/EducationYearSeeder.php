@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\EducationYear;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -29,7 +30,7 @@ class EducationYearSeeder extends Seeder
                 '9' => '৯',
             ]);
 
-            \App\Models\EducationYear::create(['year' => $banglaYear]);
+            EducationYear::create(['year' => $banglaYear]);
         }
     }
 }

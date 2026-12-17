@@ -25,7 +25,7 @@ function fetchInvoices() {
     router.get(
         route("admin.billing"),
         { search: search.value },
-        { preserveState: true, replace: true }
+        { preserveState: true, replace: true },
     );
 }
 
@@ -34,7 +34,7 @@ function resetSearch() {
     router.get(
         route("admin.billing"),
         {},
-        { preserveState: false, replace: true }
+        { preserveState: false, replace: true },
     );
 }
 
@@ -102,16 +102,16 @@ function overlayClick(e) {
 </script>
 
 <template>
+    <Head title="Billing List" />
+    <FlashMessage
+        v-if="$page.props.flash?.status"
+        :message="$page.props.flash.status"
+        type="success"
+    />
     <Layout>
-        <Head title="Billing List" />
         <Breadcrumb />
-        <FlashMessage
-            v-if="$page.props.flash?.status"
-            :message="$page.props.flash.status"
-            type="success"
-        />
 
-        <div class="bg-white shadow rounded p-6 border border-gray-300">
+        <div class="bg-white shadow rounded py-2 border border-gray-300">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-lg font-bold">
                     <i class="fa-solid fa-list"></i> Billing List

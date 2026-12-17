@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdController;
+use App\Http\Controllers\Admin\BalanceTransferAdminController;
 use App\Http\Controllers\Admin\CourseAdminController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\ImpersonateController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\TrainingAdminController;
 use App\Http\Controllers\Admin\UserChangePassword;
 use App\Http\Controllers\AdminNewsController;
+use App\Http\Controllers\BalanceTransferController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FrontEnd\ReporterCartController;
 use App\Http\Controllers\FrontEnd\FooterController;
@@ -24,7 +26,6 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PathockController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // frontend route 
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
@@ -37,9 +38,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/courses/{courseSlug}/watch/{video}', [CourseController::class, 'watch'])->name('courses.watch');
     Route::get('/course-videos/{video}/stream', [CourseController::class, 'stream'])->name('courses.stream');
     Route::post('/courses/{course}/purchase', [CourseController::class, 'purchase'])->name('courses.purchase');
+
+    // User Training
+    Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
+    Route::post('/training/apply', [TrainingController::class, 'apply'])->name('training.apply');
+    Route::get('/training/classroom', [TrainingController::class, 'classroom'])->name('training.classroom');
 });
 
-Route::middleware(['auth', 'reporter.approved'])->group(function () {
+Route::middleware(['auth', 'role:pathock'])->group(function () {
+    // balance transfer route 
+    Route::get('/pathock/transfer', [BalanceTransferController::class, 'index'])->name('pathock.transfer');
+    Route::get('/pathock/find', [BalanceTransferController::class, 'find'])->name('pathock.find');
+    Route::post('/pathock/transfer', [BalanceTransferController::class, 'transfer'])->name('pathock.transfer.submit');
+});
+
+Route::middleware(['auth', 'role:reporter', 'reporter.approved'])->group(function () {
     // Cart
     Route::post('/reporter/cart/add', [ReporterCartController::class, 'add'])->name('reporter.cart.add');
     Route::get('/reporter/cart/count', [ReporterCartController::class, 'count'])->name('reporter.cart.count');
@@ -63,7 +76,7 @@ Route::middleware(['auth', 'reporter.approved'])->group(function () {
 });
 
 // backend admin route 
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/headers', [HeaderController::class, 'index'])->name('headers.index');
     Route::post('/headers', [HeaderController::class, 'store'])->name('headers.store');
     Route::put('/headers/{header}', [HeaderController::class, 'update'])->name('headers.update');
@@ -151,23 +164,18 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/courses/purchases', [CourseAdminController::class, 'purchases'])->name('courses.purchases');
     Route::post('/courses/purchases/{purchase}/approve', [CourseAdminController::class, 'approve'])->name('courses.purchases.approve');
     Route::post('/courses/purchases/{purchase}/reject', [CourseAdminController::class, 'reject'])->name('courses.purchases.reject');
+
+    // admin balance transfer 
+    Route::get('/balance-transfers', [BalanceTransferAdminController::class, 'index'])->name('balance-transfers.index');
 });
 
-// training route 
-Route::middleware(['auth'])->group(function () {
-    // User Training
-    Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
-    Route::post('/training/apply', [TrainingController::class, 'apply'])->name('training.apply');
-    Route::get('/training/classroom', [TrainingController::class, 'classroom'])->name('training.classroom');
-
-    // Admin Training
-    // Replace "admin" with the admin middleware alias used in your project.
-    Route::prefix('admin/training')->name('admin.training.')->group(function () {
-        Route::get('/', [TrainingAdminController::class, 'index'])->name('index');
-        Route::post('/{trainingAccess}/approve', [TrainingAdminController::class, 'approve'])->name('approve');
-        Route::post('/{trainingAccess}/reject', [TrainingAdminController::class, 'reject'])->name('reject');
-        Route::get('/settings', [TrainingAdminController::class, 'settings'])->name('settings');
-        Route::put('/settings', [TrainingAdminController::class, 'updateSettings'])->name('settings.update');
-        Route::get('/{trainingAccess}/screenshot', [TrainingAdminController::class, 'screenshot'])->name('screenshot');
-    });
+// Admin Training
+// Replace "admin" with the admin middleware alias used in your project.
+Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin/training')->name('admin.training.')->group(function () {
+    Route::get('/', [TrainingAdminController::class, 'index'])->name('index');
+    Route::post('/{trainingAccess}/approve', [TrainingAdminController::class, 'approve'])->name('approve');
+    Route::post('/{trainingAccess}/reject', [TrainingAdminController::class, 'reject'])->name('reject');
+    Route::get('/settings', [TrainingAdminController::class, 'settings'])->name('settings');
+    Route::put('/settings', [TrainingAdminController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/{trainingAccess}/screenshot', [TrainingAdminController::class, 'screenshot'])->name('screenshot');
 });

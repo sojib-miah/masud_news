@@ -19,11 +19,14 @@ class DatabaseSeeder extends Seeder
             MenusTableSeeder::class,
             RolesTableSeeder::class,
             PermissionsTableSeeder::class,
-            ModelHasRolesTableSeeder::class,
-            ModelHasPermissionsTableSeeder::class,
-            RoleHasPermissionsTableSeeder::class,
             MenuUserTableSeeder::class,
-            SiteSettingsSeeder::class
+            SiteSettingsSeeder::class,
+
+            BloodGroupSeeder::class,
+            EducationSeeder::class,
+            EducationYearSeeder::class,
+            ReporterAreaSeeder::class,
+            ReporterTypeSeeder::class,
         ]);
     }
 }

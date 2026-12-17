@@ -46,6 +46,11 @@ const navItems = computed(() => [
         route: "pathock.orders",
         icon: "fa-solid fa-box-open",
     },
+    {
+        label: "Balance Transfer",
+        route: "pathock.transfer",
+        icon: "fa-solid fa-building-circle-arrow-right",
+    },
 ]);
 
 const leaveImpersonation = () => {

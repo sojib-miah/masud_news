@@ -18,7 +18,11 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\VideoController;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
@@ -47,8 +51,8 @@ Route::prefix('admin')->group(function () {
     Route::post('/reset-password', [ResetPasswordController::class, 'store']);
 });
 
-// middle ware route
-Route::middleware('auth')->prefix('admin')->group(function () {
+// middleware route
+Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->group(function () {
     // dashboard 
     Route::get('/dashboard', [AdminController::class, 'adminDashboard'])->name('admin.dashboard');
 
@@ -109,7 +113,7 @@ Route::get('/invoice/{invoice}/{token}', [BillingController::class, 'publicInvoi
 Route::get('/invoice/print/{invoice}/{token}', [BillingController::class, 'publicInvoicePrint'])->name('public.invoice.print');
 
 // grapes js editor route 
-Route::middleware('auth')->prefix('admin')->group(function () {
+Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->group(function () {
     Route::get('/grapesjs', [PageController::class, 'grapesjs'])->name('pages.grapesjs');
     Route::get('/editor', [PageController::class, 'home'])->name('pages.editor');
     Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('pages.edit');
@@ -123,7 +127,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::delete('/destroy/{id}', [PageController::class, 'destroy'])->name('pages.destroy');
 });
 
-Route::prefix('admin')->group(function () {
+Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->group(function () {
     Route::get('/subscriptions', [AdminController::class, 'subscriptions'])->name('subscriptions');
     Route::delete('/subscriptions/{id}', [AdminController::class, 'destroy']);
 
@@ -149,3 +153,49 @@ Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('lang.
 
 // cache clear 
 Route::get('/clear-cache', [CacheController::class, 'clear'])->name('clear-cache');
+
+Route::get('/prayer-times', function () {
+    $date = Carbon::now('Asia/Dhaka')->format('d-m-Y');
+    $cacheKey = 'prayer_times_dhaka_' . $date;
+    $lastSuccessKey = 'prayer_times_dhaka_last_success';
+    $cachedData = Cache::get($cacheKey);
+    if ($cachedData) {
+        return response()->json($cachedData);
+    }
+    $fallbackData = Cache::get($lastSuccessKey);
+    try {
+        $response = Http::connectTimeout(5)->timeout(10)->retry(2, 500)
+            ->get(
+                "https://api.aladhan.com/v1/timingsByCity/{$date}",
+                [
+                    'city' => 'Dhaka',
+                    'country' => 'Bangladesh',
+                    'method' => 3,
+                ]
+            );
+        $response->throw();
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['data']['timings'])) {
+            throw new \Exception('Invalid prayer times API response.');
+        }
+        Cache::put($cacheKey, $data, now()->addHours(12));
+        Cache::put($lastSuccessKey, $data, now()->addDays(3));
+        return response()->json($data);
+    } catch (\Throwable $e) {
+        logger()->error('Prayer Times API Error', [
+            'message' => $e->getMessage(),
+        ]);
+        if ($fallbackData) {
+            return response()->json($fallbackData);
+        }
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Prayer times are temporarily unavailable.',
+        ], 503);
+    }
+});
+
+Route::get('/storage-link', function () {
+    Artisan::call('storage:link');
+    return redirect()->back()->with('status', 'Storage link created successfully!');
+});

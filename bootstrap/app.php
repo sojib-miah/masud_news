@@ -3,6 +3,7 @@
 use App\Http\Middleware\CountUniqueVisitors;
 use App\Http\Middleware\EnsureReporterApproved;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PermissionMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -38,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
             'locale' => SetLocale::class,
             'reporter.approved' => EnsureReporterApproved::class,
         ]);
