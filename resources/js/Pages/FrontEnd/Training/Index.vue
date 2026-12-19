@@ -44,7 +44,7 @@ const copyReferral = async () => {
         />
 
         <div class="py-6 sm:py-8 bg-slate-200 font-robo">
-            <div class="container mx-auto px-3 sm:px-4 lg:px-6 space-y-5">
+            <div class="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 space-y-5">
                 <h1 class="text-2xl font-bold">AI Training</h1>
 
                 <div v-if="!isActive" class="rounded-xl bg-red-50 p-4">
@@ -54,7 +54,11 @@ const copyReferral = async () => {
                 <template v-else>
                     <div v-if="!access" class="bg-white shadow rounded-xl p-5">
                         <h2 class="font-bold text-xl mb-2">
-                            Get Training Access
+                            Get Training Access |
+                            <span class="text-red-500"
+                                >(Buy The Course Please Contact Our Admin
+                                01320991356)</span
+                            >
                         </h2>
 
                         <p class="mb-4">

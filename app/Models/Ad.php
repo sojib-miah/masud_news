@@ -13,6 +13,7 @@ class Ad extends Model
         'image',
         'link',
         'status',
+        'position'
     ];
 
     protected $casts = [

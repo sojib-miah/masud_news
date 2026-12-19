@@ -3,8 +3,11 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissionsTableSeeder extends Seeder
 {
@@ -13,50 +16,84 @@ class PermissionsTableSeeder extends Seeder
      */
     public function run(): void
     {
-        $permissions = [
-            'dashboard.show',
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-            // Users
-            'view-users',
-            'create-users',
-            'edit-users',
-            'delete-users',
+        // Get all menus
+        $menus = DB::table('menus')->get();
 
-            // Roles
-            'role.view',
-            'role.create',
-            'role.edit',
-            'role.delete',
+        $permissions = [];
 
-            // Permissions
-            'permission.view',
-            'permission.create',
-            'permission.edit',
-            'permission.delete',
+        foreach ($menus as $menu) {
 
-            // Other
-            'view-reports',
-            'manage-reports',
-            'manage-settings',
-        ];
+            // Convert menu title to permission prefix
+            $prefix = Str::slug($menu->title, '_');
 
-        foreach ($permissions as $p) {
-            Permission::firstOrCreate(['name' => $p]);
+            // Dashboard
+            if ($prefix === 'dashboard') {
+                $permissions[] = 'dashboard.show';
+                continue;
+            }
+
+            // Setting
+            if ($prefix === 'setting') {
+                $permissions[] = 'setting.show';
+                continue;
+            }
+
+            // Create CRUD permissions
+            $permissions[] = $prefix . '.create';
+            $permissions[] = $prefix . '.view';
+            $permissions[] = $prefix . '.edit';
+            $permissions[] = $prefix . '.delete';
         }
 
-        // Admin সব পাবে
-        $admin = Role::firstOrCreate(['name' => 'admin']);
+        // Remove duplicate permissions
+        $permissions = array_unique($permissions);
+
+        // Create permissions
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
+        }
+
+        // Admin - All Permissions
+        $admin = Role::firstOrCreate([
+            'name' => 'admin',
+            'guard_name' => 'web',
+        ]);
+
         $admin->syncPermissions($permissions);
 
-        // sup_admin — সব পাবে (admin-এর মতো)
-        $supAdmin = Role::firstOrCreate(['name' => 'sup_admin']);
+        // Super Admin - All Permissions
+        $supAdmin = Role::firstOrCreate([
+            'name' => 'sup_admin',
+            'guard_name' => 'web',
+        ]);
+
         $supAdmin->syncPermissions($permissions);
 
-        // sales — শুধু নির্দিষ্ট
-        $sales = Role::firstOrCreate(['name' => 'sales']);
-        $sales->syncPermissions([
-            'access-admin-panel',
-            'view-users',
+        // Sub Admin
+        $subAdmin = Role::firstOrCreate([
+            'name' => 'sub_admin',
+            'guard_name' => 'web',
         ]);
+
+        $subAdmin->syncPermissions([
+            'dashboard.show',
+        ]);
+
+        // Sales
+        $sales = Role::firstOrCreate([
+            'name' => 'sales',
+            'guard_name' => 'web',
+        ]);
+
+        $sales->syncPermissions([
+            'dashboard.show',
+        ]);
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

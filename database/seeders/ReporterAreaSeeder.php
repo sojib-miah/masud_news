@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\ReporterArea;
 use Illuminate\Database\Seeder;
 
 class ReporterAreaSeeder extends Seeder
@@ -21,7 +21,7 @@ class ReporterAreaSeeder extends Seeder
         ];
 
         foreach ($areas as $area) {
-            \App\Models\ReporterArea::create(['name' => $area]);
+            ReporterArea::create(['name' => $area]);
         }
     }
 }

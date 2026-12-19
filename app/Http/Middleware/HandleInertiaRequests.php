@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Ad;
 use App\Models\Cart;
 use App\Models\SiteSetting;
 use App\Models\SiteVisitor;
@@ -154,6 +155,21 @@ class HandleInertiaRequests extends Middleware
                 return $request->user()
                     ? $request->user()->unreadNotifications()->count()
                     : 0;
+            },
+            'ads' => function () {
+                return Ad::where('status', 'active')
+                    ->orderBy('position')
+                    ->get()
+                    ->mapWithKeys(function ($ad) {
+                        return [
+                            $ad->position => [
+                                'id' => $ad->id,
+                                'title' => $ad->title,
+                                'image' => $ad->image,
+                                'link' => $ad->link,
+                            ],
+                        ];
+                    });
             },
         ]);
     }

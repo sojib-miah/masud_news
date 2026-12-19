@@ -8,6 +8,7 @@ import FacebookFeed from "@/Components/FrontEnd/FacebookFeed.vue";
 import PrayerTimes from "@/Components/FrontEnd/PrayerTimes.vue";
 import RelatedNews from "@/Components/FrontEnd/RelatedNews.vue";
 import LastPopular from "@/Components/FrontEnd/LastPopular.vue";
+import AdBanner from "@/Components/Ad/AdBanner.vue";
 
 const props = defineProps({
     news: { type: Object, required: true },
@@ -925,6 +926,8 @@ const description2 = computed(() => {
                                     </div>
                                 </div>
                             </div>
+
+                            <AdBanner :position="10" height="h-72" />
                         </div>
                     </aside>
                 </div>

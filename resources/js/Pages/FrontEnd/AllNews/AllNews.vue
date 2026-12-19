@@ -1,6 +1,7 @@
 <script setup>
 import Layout from "@/Components/Layout.vue";
 import NewsBread from "./NewsBread.vue";
+import AdBanner from "@/Components/Ad/AdBanner.vue";
 import { usePage, Link, Head } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import { route } from "ziggy-js";
@@ -89,6 +90,16 @@ const gridNews = computed(() => newsItems.value);
     <Layout>
         <Head :title="category?.name || 'All Latest News'" />
         <NewsBread :category="category" :subcategory="subcategory" />
+
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="6" width="w-full" height="h-40" />
+                    <AdBanner :position="7" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
+
         <div class="bg-[#f8fafc] py-6 sm:py-8">
             <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">

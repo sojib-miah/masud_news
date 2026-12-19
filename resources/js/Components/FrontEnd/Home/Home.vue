@@ -10,6 +10,7 @@ const Politic = defineAsyncComponent(() => import("./Politic.vue"));
 const Projokti = defineAsyncComponent(() => import("./Projokti.vue"));
 const Sompadokio = defineAsyncComponent(() => import("./Sompadokio.vue"));
 const Video = defineAsyncComponent(() => import("./Video.vue"));
+import AdBanner from "../../Ad/AdBanner.vue";
 
 defineProps({
     divisions: Array,
@@ -38,6 +39,15 @@ defineProps({
             <Video :video="video" :videos="videos" />
         </LazySection>
 
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="2" width="w-full" height="h-40" />
+                    <AdBanner :position="3" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
+
         <LazySection section="national">
             <National :homeCategories="homeCategories" />
         </LazySection>
@@ -58,6 +68,15 @@ defineProps({
             <!-- ধর্ম  -->
             <Sompadokio :sompadokiyos="sompadokiyos" :dhormos="dhormos" />
         </LazySection>
+
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="4" width="w-full" height="h-40" />
+                    <AdBanner :position="5" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
 
         <LazySection section="agriculture">
             <Agriculture

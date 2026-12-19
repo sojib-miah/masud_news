@@ -41,7 +41,7 @@ const embedUrl = computed(() => {
     return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
 });
 
-function truncate(text, words = 20) {
+function truncate(text, words = 10) {
     if (!text) return "";
     const parts = text.split(" ");
     return parts.length > words
@@ -53,7 +53,7 @@ function truncate(text, words = 20) {
 <template>
     <Head title="Video Gallery" />
     <Layout>
-        <section class="video-page py-8">
+        <section class="video-page py-8 bg-slate-100">
             <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <!-- Page header -->
                 <div class="page-head">

@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->string('image');
             $table->string('link')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('inactive');
+            $table->integer('position')->default(1);
             $table->timestamps();
         });
     }

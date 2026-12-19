@@ -48,6 +48,7 @@ class AdController extends Controller
             'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'link' => 'nullable|url|max:500',
             'status' => 'required|in:active,inactive',
+            'position' => 'required|integer|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -64,6 +65,7 @@ class AdController extends Controller
             'image' => $imagePath,
             'link' => $request->link,
             'status' => $request->status,
+            'position' => $request->position,
         ]);
 
         return response()->json([
@@ -83,6 +85,7 @@ class AdController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'link' => 'nullable|url|max:500',
             'status' => 'required|in:active,inactive',
+            'position' => 'required|integer|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -103,6 +106,7 @@ class AdController extends Controller
         $ad->title = $request->title;
         $ad->link = $request->link;
         $ad->status = $request->status;
+        $ad->position = $request->position;
         $ad->save();
 
         return response()->json([

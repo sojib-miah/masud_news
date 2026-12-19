@@ -23,6 +23,7 @@ const modal = ref({
     title: "",
     link: "",
     status: "active",
+    position: 1,
     imageFile: null,
     existingImage: "",
     errors: {},
@@ -78,6 +79,7 @@ function openCreate() {
         title: "",
         link: "",
         status: "active",
+        position: 1,
         imageFile: null,
         existingImage: "",
         errors: {},
@@ -95,6 +97,7 @@ function openEdit(ad) {
         title: ad.title || "",
         link: ad.link || "",
         status: ad.status || "inactive",
+        position: ad.position || 1,
         imageFile: null,
         existingImage: ad.image_url || "",
         errors: {},
@@ -133,7 +136,7 @@ async function submit() {
         if (modal.value.title) formData.append("title", modal.value.title);
         if (modal.value.link) formData.append("link", modal.value.link);
         formData.append("status", modal.value.status);
-
+        formData.append("position", modal.value.position);
         if (modal.value.imageFile) {
             formData.append("image", modal.value.imageFile);
         }
@@ -286,6 +289,11 @@ async function doDelete() {
                                     Status
                                 </th>
                                 <th
+                                    class="text-left px-4 py-3 font-semibold text-slate-600"
+                                >
+                                    Position
+                                </th>
+                                <th
                                     class="text-right px-4 py-3 font-semibold text-slate-600 w-40"
                                 >
                                     Actions
@@ -295,7 +303,7 @@ async function doDelete() {
                         <tbody>
                             <tr v-if="loading">
                                 <td
-                                    colspan="5"
+                                    colspan="6"
                                     class="text-center py-10 text-slate-500"
                                 >
                                     <i
@@ -306,7 +314,7 @@ async function doDelete() {
                             </tr>
                             <tr v-else-if="rows.length === 0">
                                 <td
-                                    colspan="5"
+                                    colspan="6"
                                     class="text-center py-10 text-slate-500"
                                 >
                                     কোনো বিজ্ঞাপন পাওয়া যায়নি।
@@ -371,6 +379,11 @@ async function doDelete() {
                                         ></span>
                                         {{ ad.status }}
                                     </button>
+                                </td>
+                                <td
+                                    class="px-4 py-3 font-medium text-slate-800"
+                                >
+                                    {{ ad.position }}
                                 </td>
                                 <td
                                     class="px-4 py-3 text-right whitespace-nowrap"
@@ -529,7 +542,7 @@ async function doDelete() {
                                                 type="file"
                                                 accept="image/*"
                                                 @change="onFileChange"
-                                                class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-green-600 file:text-white file:font-semibold file:cursor-pointer hover:file:bg-green-700"
+                                                class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-green-600 file:text-white file:font-semibold file:cursor-pointer hover:file:bg-green-700 border-2 border-green-600 rounded-lg"
                                             />
                                             <p
                                                 class="text-xs text-slate-500 mt-1"
@@ -620,6 +633,30 @@ async function doDelete() {
                                         class="text-red-500 text-xs mt-1"
                                     >
                                         {{ modal.errors.status }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label>Position</label>
+                                    <select
+                                        v-model.number="modal.position"
+                                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 mt-2"
+                                    >
+                                        <option :value="1">Position 1</option>
+                                        <option :value="2">Position 2</option>
+                                        <option :value="3">Position 3</option>
+                                        <option :value="4">Position 4</option>
+                                        <option :value="5">Position 5</option>
+                                        <option :value="6">Position 6</option>
+                                        <option :value="7">Position 7</option>
+                                        <option :value="8">Position 8</option>
+                                        <option :value="9">Position 9</option>
+                                        <option :value="10">Position 10</option>
+                                    </select>
+                                    <p
+                                        v-if="modal.errors.position"
+                                        class="text-red-500 text-xs mt-1"
+                                    >
+                                        {{ modal.errors.position }}
                                     </p>
                                 </div>
 

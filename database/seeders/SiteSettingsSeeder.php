@@ -12,14 +12,13 @@ class SiteSettingsSeeder extends Seeder
      */
     public function run(): void
     {
-        // Insert default site settings into the database
         DB::table('site_settings')->insert([
             'logo' => null,
             'favaicon' => null,
             'docs' => null,
             'inv_termes' => null,
-            'tax' => null,
-            'inv_prefix' => null,
+            'tax' => '0',
+            'inv_prefix' => 'INV-',
             'company_location' => null,
             'company_contact' => null,
             'company_email' => null,
@@ -31,7 +30,7 @@ class SiteSettingsSeeder extends Seeder
             'site_about' => null,
             'register_status' => 0,
             'news_view' => 0,
-            'create_news' => 0,
+            'create_news' => 0.00,
             'currency' => 'BDT',
             'created_at' => now(),
             'updated_at' => now(),

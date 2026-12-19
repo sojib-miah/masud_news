@@ -15,16 +15,20 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UsersTableSeeder::class,
-            MenusTableSeeder::class,
-            RolesTableSeeder::class,
             PermissionsTableSeeder::class,
+
+            UsersTableSeeder::class,
+
+            MenusTableSeeder::class,
             MenuUserTableSeeder::class,
+
             SiteSettingsSeeder::class,
 
             BloodGroupSeeder::class,
+
             EducationSeeder::class,
             EducationYearSeeder::class,
+
             ReporterAreaSeeder::class,
             ReporterTypeSeeder::class,
         ]);
