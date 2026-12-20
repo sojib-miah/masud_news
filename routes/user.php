@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
 Route::get('/news/{slug}/photocard', [NewsController::class, 'photocard'])->name('news.photocard');
 Route::get('/all/pathocks', [PathockController::class, 'allPathocks'])->name('pathock.all');
+Route::get('/reporter/{id}/news', [NewsController::class, 'reporterNews'])->name('reporter.news');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
@@ -45,6 +46,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/training/classroom', [TrainingController::class, 'classroom'])->name('training.classroom');
 });
 
+// pathock routes 
 Route::middleware(['auth', 'role:pathock'])->group(function () {
     // balance transfer route 
     Route::get('/pathock/transfer', [BalanceTransferController::class, 'index'])->name('pathock.transfer');
@@ -52,6 +54,7 @@ Route::middleware(['auth', 'role:pathock'])->group(function () {
     Route::post('/pathock/transfer', [BalanceTransferController::class, 'transfer'])->name('pathock.transfer.submit');
 });
 
+// reporter routes 
 Route::middleware(['auth', 'role:reporter', 'reporter.approved'])->group(function () {
     // Cart
     Route::post('/reporter/cart/add', [ReporterCartController::class, 'add'])->name('reporter.cart.add');
@@ -75,7 +78,7 @@ Route::middleware(['auth', 'role:reporter', 'reporter.approved'])->group(functio
     Route::post('/editor/upload-image', [NewsController::class, 'uploadEditorImage'])->name('editor.uploadImage');
 });
 
-// backend admin route 
+// backend admin routes 
 Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/headers', [HeaderController::class, 'index'])->name('headers.index');
     Route::post('/headers', [HeaderController::class, 'store'])->name('headers.store');

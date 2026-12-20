@@ -8,6 +8,7 @@ use App\Models\Comment;
 use App\Models\News;
 use App\Models\NewsUserView;
 use App\Models\NewsView;
+use App\Models\ReporterType;
 use App\Models\SiteSetting;
 use App\Models\SubCategory;
 use App\Models\User;
@@ -446,4 +447,45 @@ class NewsController extends Controller
             ],
         ]);
     }
+
+    // reporter all news 
+    public function reporterNews($id)
+    {
+        $reporter = User::with([
+            'reporterProfile.divisionData',
+            'reporterProfile.districtData',
+            'reporterProfile.upazilaData',
+            'reporterProfile.unionData',
+            'reporterProfile.cityCorporationData',
+            'reporterProfile.wardData',
+            'roles',
+        ])->findOrFail($id);
+
+        // Reporter Types
+        if ($reporter->reporterProfile) {
+            $profile = $reporter->reporterProfile;
+
+            $typeIds = array_filter(
+                explode(',', $profile->reporter_types ?? ''),
+                fn($tid) => is_numeric($tid)
+            );
+
+            $profile->types = !empty($typeIds)
+                ? ReporterType::whereIn('id', $typeIds)->get()
+                : collect();
+        }
+
+        $news = News::published()
+            ->where('created_by', $reporter->id)
+            ->with(['category', 'subcategory'])
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('FrontEnd/AllNews/ReporterNews', [
+            'reporter' => $reporter,
+            'news' => $news,
+        ]);
+    }
+
 }

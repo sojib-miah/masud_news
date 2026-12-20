@@ -1,6 +1,7 @@
 <script setup>
 import { Head, router } from "@inertiajs/vue3";
-import Layout from "@/Components/Layout.vue"; // Adjust path if needed
+import Layout from "@/Components/Layout.vue";
+import AdBanner from "@/Components/Ad/AdBanner.vue";
 import { ref, watch } from "vue";
 import { route } from "ziggy-js";
 
@@ -63,6 +64,15 @@ function onImgError(e) {
 <template>
     <Head title="All Pathocks" />
     <Layout>
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="2" width="w-full" height="h-40" />
+                    <AdBanner :position="3" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
+
         <div class="py-6 sm:py-8 font-robo bg-slate-50">
             <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <!-- Header -->

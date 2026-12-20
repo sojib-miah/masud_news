@@ -186,8 +186,6 @@ const formattedDate = computed(() => {
 
 // ==================== REPORTER ====================
 const reporterImage = computed(() => {
-    const rp = props.news.user?.reporter_profile;
-    if (rp?.photo) return `/storage/${rp.photo}`;
     if (props.news.user?.image) return `/storage/${props.news.user.image}`;
     return "/images/default.jpg";
 });
@@ -698,16 +696,29 @@ const description2 = computed(() => {
                             ></div>
 
                             <!-- ==================== APPROVAL ==================== -->
-                            <div class="approval-bar">
-                                <i class="fa-solid fa-circle-check"></i>
-                                অনুমোদন করেছেন :
-                                <strong>
-                                    {{
-                                        news.published_by
-                                            ? news.published_by.name
-                                            : "এডমিন"
-                                    }}
-                                </strong>
+                            <div class="flex flex-wrap gap-5 items-center mb-5">
+                                <div class="approval-bar">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    অনুমোদন করেছেন :
+                                    <strong>
+                                        {{
+                                            news.published_by
+                                                ? news.published_by.name
+                                                : "এডমিন"
+                                        }}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <Link
+                                        :href="
+                                            route('reporter.news', news.user.id)
+                                        "
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold text-sm rounded-lg shadow transition"
+                                    >
+                                        <i class="fa-solid fa-user-pen"></i>
+                                        এই রিপোর্টারের সব সংবাদ
+                                    </Link>
+                                </div>
                             </div>
 
                             <!-- ==================== TAGS ==================== -->
@@ -926,10 +937,17 @@ const description2 = computed(() => {
                                     </div>
                                 </div>
                             </div>
-
-                            <AdBanner :position="10" height="h-72" />
                         </div>
                     </aside>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="2" width="w-full" height="h-40" />
+                    <AdBanner :position="3" width="w-full" height="h-40" />
                 </div>
             </div>
         </div>
@@ -1434,7 +1452,6 @@ aside {
     border: 1px solid #bbf7d0;
     border-radius: 8px;
     font-size: 0.82rem;
-    margin-bottom: 16px;
 }
 
 .approval-bar i {

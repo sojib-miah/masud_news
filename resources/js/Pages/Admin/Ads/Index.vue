@@ -23,7 +23,7 @@ const modal = ref({
     title: "",
     link: "",
     status: "active",
-    position: 1,
+    position: "",
     imageFile: null,
     existingImage: "",
     errors: {},
@@ -79,7 +79,7 @@ function openCreate() {
         title: "",
         link: "",
         status: "active",
-        position: 1,
+        position: "",
         imageFile: null,
         existingImage: "",
         errors: {},
@@ -97,7 +97,7 @@ function openEdit(ad) {
         title: ad.title || "",
         link: ad.link || "",
         status: ad.status || "inactive",
-        position: ad.position || 1,
+        position: ad.position || "",
         imageFile: null,
         existingImage: ad.image_url || "",
         errors: {},
@@ -579,6 +579,35 @@ async function doDelete() {
                                     </p>
                                 </div>
 
+                                <!-- position  -->
+                                <div>
+                                    <label>Position</label>
+                                    <select
+                                        v-model.number="modal.position"
+                                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 mt-2"
+                                    >
+                                        <option value="">
+                                            Select Position
+                                        </option>
+                                        <option :value="1">Position 1</option>
+                                        <option :value="2">Position 2</option>
+                                        <option :value="3">Position 3</option>
+                                        <option :value="4">Position 4</option>
+                                        <option :value="5">Position 5</option>
+                                        <option :value="6">Position 6</option>
+                                        <option :value="7">Position 7</option>
+                                        <option :value="8">Position 8</option>
+                                        <option :value="9">Position 9</option>
+                                        <option :value="10">Position 10</option>
+                                    </select>
+                                    <p
+                                        v-if="modal.errors.position"
+                                        class="text-red-500 text-xs mt-1"
+                                    >
+                                        {{ modal.errors.position }}
+                                    </p>
+                                </div>
+
                                 <!-- Status -->
                                 <div>
                                     <label
@@ -633,30 +662,6 @@ async function doDelete() {
                                         class="text-red-500 text-xs mt-1"
                                     >
                                         {{ modal.errors.status }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <label>Position</label>
-                                    <select
-                                        v-model.number="modal.position"
-                                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 mt-2"
-                                    >
-                                        <option :value="1">Position 1</option>
-                                        <option :value="2">Position 2</option>
-                                        <option :value="3">Position 3</option>
-                                        <option :value="4">Position 4</option>
-                                        <option :value="5">Position 5</option>
-                                        <option :value="6">Position 6</option>
-                                        <option :value="7">Position 7</option>
-                                        <option :value="8">Position 8</option>
-                                        <option :value="9">Position 9</option>
-                                        <option :value="10">Position 10</option>
-                                    </select>
-                                    <p
-                                        v-if="modal.errors.position"
-                                        class="text-red-500 text-xs mt-1"
-                                    >
-                                        {{ modal.errors.position }}
                                     </p>
                                 </div>
 

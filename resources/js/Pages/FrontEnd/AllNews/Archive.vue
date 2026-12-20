@@ -1,5 +1,6 @@
 <script setup>
 import Layout from "@/Components/Layout.vue";
+import AdBanner from "@/Components/Ad/AdBanner.vue";
 import { Head, Link, router } from "@inertiajs/vue3";
 import { route } from "ziggy-js";
 import { ref, computed, watch } from "vue";
@@ -73,13 +74,23 @@ function visitPage(url) {
 </script>
 
 <template>
+    <Head title="Archive Page" />
+
     <Layout>
-        <Head title="Archive Page" />
-        <section class="py-6 sm:py-8">
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="2" width="w-full" height="h-40" />
+                    <AdBanner :position="3" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
+
+        <section class="py-6 sm:py-8 bg-slate-100">
             <div class="container mx-auto px-3 sm:px-4 lg:px-6">
                 <!-- ==================== BREADCRUMB ==================== -->
                 <nav
-                    class="flex items-center gap-2 px-3 py-2.5 mb-5 rounded-xl bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200 text-sm"
+                    class="flex items-center gap-2 px-3 py-2.5 mb-5 rounded-xl bg-gradient-to-r from-slate-200 to-slate-100 border border-slate-300 text-sm"
                 >
                     <Link
                         :href="route('home')"

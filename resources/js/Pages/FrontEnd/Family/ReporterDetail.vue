@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from "@inertiajs/vue3";
 import Layout from "@/Components/Layout.vue";
+import AdBanner from "@/Components/Ad/AdBanner.vue";
 import { route } from "ziggy-js";
 import { computed } from "vue";
 
@@ -35,8 +36,16 @@ const statusIcon = computed(() => {
 </script>
 
 <template>
+    <Head :title="props.reporter.name" />
     <Layout>
-        <Head :title="props.reporter.name" />
+        <div class="bg-slate-200 py-5">
+            <div class="container mx-auto px-3 sm:px-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <AdBanner :position="2" width="w-full" height="h-40" />
+                    <AdBanner :position="3" width="w-full" height="h-40" />
+                </div>
+            </div>
+        </div>
 
         <div class="py-8">
             <div class="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">

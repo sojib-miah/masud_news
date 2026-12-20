@@ -149,6 +149,19 @@ const addToCart = (product) => {
                 </div>
             </div>
 
+            <!-- warning text  -->
+            <div class="mb-5 bg-orange-500 text-white rounded-lg">
+                <p class="p-2 leading-6 font-robo">
+                    এই প্ল্যাটফর্মের মাধ্যমে অর্জিত পয়েন্ট কোনো প্রকার নগদ অর্থ,
+                    মুদ্রা বা আর্থিক আমানত নয়। এই পয়েন্টের বিনিময়ে নগদ অর্থ
+                    উত্তোলন বা দাবি করা যাবে না। অর্জিত পয়েন্ট শুধুমাত্র
+                    কোম্পানির নির্ধারিত নীতিমালা, শর্তাবলি ও নিয়ম অনুসরণ করে
+                    কোম্পানির অনুমোদিত পণ্য ক্রয়ের ক্ষেত্রে ব্যবহারযোগ্য হবে।
+                    পয়েন্টের ব্যবহার ও স্থানান্তর কোম্পানির প্রকাশিত নীতিমালা
+                    এবং প্রযোজ্য আইন অনুযায়ী পরিচালিত হবে।
+                </p>
+            </div>
+
             <!-- ==================== WALLET STATS ==================== -->
             <div
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-5"
@@ -179,7 +192,8 @@ const addToCart = (product) => {
                             <h2
                                 class="text-2xl sm:text-3xl font-extrabold mt-1.5 tracking-tight truncate"
                             >
-                                ৳{{ card.value }}
+                                <span class="text-sm">RPV</span>
+                                {{ card.value }}
                             </h2>
                         </div>
 
