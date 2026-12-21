@@ -9,6 +9,7 @@ const props = defineProps({
     isActive: Boolean,
     referralLink: String,
     wallet: Number,
+    totalCommission: Number,
     referralCount: Number,
     commissionHistory: Object,
 });
@@ -211,7 +212,13 @@ const copyReferral = async () => {
                 </template>
 
                 <div class="bg-white shadow rounded-xl p-5">
-                    <h2 class="font-bold text-lg mb-3">Commission History</h2>
+                    <h2 class="font-bold text-lg mb-3">
+                        Commission History
+                        <span class="text-xs font-normal text-orange-400"
+                            >(If Withdrow Your Commission Please Contact Admin
+                            01320991356)</span
+                        >
+                    </h2>
 
                     <div
                         v-for="item in commissionHistory.data"
@@ -230,7 +237,6 @@ const copyReferral = async () => {
                                 }}
                             </div>
                         </div>
-
                         <div class="font-bold text-green-600">
                             +৳{{ Number(item.commission_amount).toFixed(2) }}
                         </div>
@@ -241,6 +247,48 @@ const copyReferral = async () => {
                         class="text-gray-500"
                     >
                         No commission received yet.
+                    </div>
+
+                    <!-- Total Row -->
+                    <div
+                        v-if="commissionHistory.data.length"
+                        class="flex justify-between items-center mt-4 pt-4 border-t-2 border-slate-200"
+                    >
+                        <span class="font-bold text-slate-700">মোট</span>
+                        <span class="font-extrabold text-lg text-green-700">
+                            ৳
+                            {{ Number(props.totalCommission || 0).toFixed(2) }}
+                        </span>
+                    </div>
+
+                    <!--  Pagination -->
+                    <div
+                        v-if="commissionHistory.last_page > 1"
+                        class="flex flex-wrap items-center justify-center gap-1.5 mt-5 pt-4 border-t border-slate-100"
+                    >
+                        <template
+                            v-for="(link, i) in commissionHistory.links"
+                            :key="i"
+                        >
+                            <Link
+                                v-if="link.url"
+                                :href="link.url"
+                                preserve-scroll
+                                preserve-state
+                                class="min-w-[36px] h-9 flex items-center justify-center rounded-lg px-3 text-xs font-bold transition"
+                                :class="
+                                    link.active
+                                        ? 'bg-green-600 text-white shadow'
+                                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                "
+                                v-html="link.label"
+                            />
+                            <span
+                                v-else
+                                class="min-w-[36px] h-9 flex items-center justify-center rounded-lg px-3 text-xs font-bold text-slate-300 bg-white border border-slate-100"
+                                v-html="link.label"
+                            />
+                        </template>
                     </div>
                 </div>
             </div>

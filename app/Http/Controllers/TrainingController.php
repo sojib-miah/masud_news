@@ -78,6 +78,7 @@ class TrainingController extends Controller
                 ? url('/training?ref=' . $referral->referral_code)
                 : null,
             'wallet' => $wallet,
+            'totalCommission' => $wallet,
             'referralCount' => $referralCount,
             'commissionHistory' => $commissionHistory,
         ]);

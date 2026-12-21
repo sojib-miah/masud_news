@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PublishedNewsController;
 use App\Http\Controllers\Admin\ReporterActivityController;
 use App\Http\Controllers\Admin\ReporterIdCardController;
 use App\Http\Controllers\Admin\TrainingAdminController;
+use App\Http\Controllers\Admin\TrainingCommissionController;
 use App\Http\Controllers\Admin\UserChangePassword;
 use App\Http\Controllers\AdminNewsController;
 use App\Http\Controllers\BalanceTransferController;
@@ -170,6 +171,12 @@ Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->name(
 
     // admin balance transfer 
     Route::get('/balance-transfers', [BalanceTransferAdminController::class, 'index'])->name('balance-transfers.index');
+
+    // Training Commissions
+    Route::get('/training-commissions', [TrainingCommissionController::class, 'index'])->name('training-commissions.index');
+    Route::get('/training-commissions/user/{user}', [TrainingCommissionController::class, 'userCommissions'])->name('training-commissions.user');
+    Route::patch('/training-commissions/{commission}', [TrainingCommissionController::class, 'update'])->name('training-commissions.update');
+    Route::delete('/training-commissions/{commission}', [TrainingCommissionController::class, 'destroy'])->name('training-commissions.destroy');
 });
 
 // Admin Training

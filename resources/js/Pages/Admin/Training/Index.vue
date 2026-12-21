@@ -38,7 +38,7 @@ const reject = (id) => {
         />
 
         <Breadcrumb />
-        <div class="p-4 space-y-4">
+        <div class="space-y-4">
             <h1 class="text-2xl font-bold">Training Requests</h1>
 
             <div class="bg-white rounded-xl shadow">
@@ -63,7 +63,9 @@ const reject = (id) => {
                             class="border-t"
                         >
                             <td class="p-3">
-                                {{ item.user?.name }}<br />
+                                {{ item.user?.name }}
+                                <br />
+                                <br />
                                 {{ item.user?.email }}
                             </td>
 

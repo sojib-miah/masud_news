@@ -494,6 +494,7 @@ const description2 = computed(() => {
         <!-- Full-page progress border -->
         <div
             class="global-view-progress-border"
+            :class="{ 'opacity-0': viewProgress >= 100 }"
             :style="{ '--view-progress': viewProgress + '%' }"
             aria-hidden="true"
         ></div>
@@ -1027,7 +1028,9 @@ aside {
     mask-composite: exclude;
     pointer-events: none;
     z-index: 99999;
-    transition: background 0.1s linear;
+    transition:
+        background 0.1s linear,
+        opacity 0.4s ease;
 }
 
 /* Top-right, non-blocking login popup */
