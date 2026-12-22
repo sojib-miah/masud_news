@@ -14,7 +14,7 @@
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/framework": "^12.38",
         "laravel/tinker": "^2.10.1",
-        "laravolt/avatar": "^6.3",
+        "laravolt/avatar": "^8.0.2",
         "mpdf/mpdf": "^8.3",
         "pusher/pusher-php-server": "^7.3",
         "simplesoftwareio/simple-qrcode": "^4.2",
