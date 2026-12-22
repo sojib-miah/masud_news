@@ -42,14 +42,13 @@ class BalanceTransferController extends Controller
 
         $phone = trim($data['phone']);
 
-        // Normalize phone: strip spaces/dashes
         $normalized = preg_replace('/\s+|-/', '', $phone);
 
         $user = User::where(function ($q) use ($phone, $normalized) {
             $q->where('phone', $phone)
                 ->orWhere('phone', $normalized);
         })
-            ->where('id', '!=', Auth::id())     // exclude self
+            ->where('id', '!=', Auth::id())
             ->first();
 
         if (!$user) {
@@ -59,7 +58,6 @@ class BalanceTransferController extends Controller
             ], 404);
         }
 
-        // Must be a pathock
         $isPathock = strtolower(trim((string) $user->role)) === 'pathock'
             || $user->roles()->where('name', 'pathock')->exists();
 
@@ -82,7 +80,7 @@ class BalanceTransferController extends Controller
     }
 
     /* ============================================================
-     * Transfer balance — atomic
+     * Transfer balance — atomic with 2% fee
      * ============================================================ */
     public function transfer(Request $request)
     {
@@ -103,7 +101,6 @@ class BalanceTransferController extends Controller
 
         $receiver = User::findOrFail($data['receiver_id']);
 
-        // Receiver must also be a pathock
         $isPathock = strtolower(trim((string) $receiver->role)) === 'pathock'
             || $receiver->roles()->where('name', 'pathock')->exists();
 
@@ -116,22 +113,29 @@ class BalanceTransferController extends Controller
 
         $amount = (float) $data['amount'];
 
+        // 2% fee — sender pays amount + fee, receiver gets full amount
+        $feePercent = 2;
+        $fee = round($amount * $feePercent / 100, 2);
+        $totalDebit = round($amount + $fee, 2);
+
         try {
-            $result = DB::transaction(function () use ($sender, $receiver, $amount, $data) {
-                // Refresh from DB to get latest balance
+            $result = DB::transaction(function () use ($sender, $receiver, $amount, $fee, $totalDebit, $data) {
                 $senderFresh = User::where('id', $sender->id)->lockForUpdate()->first();
                 $receiverFresh = User::where('id', $receiver->id)->lockForUpdate()->first();
 
                 $senderBalance = (float) ($senderFresh->total_balance ?? 0);
 
-                if ($senderBalance < $amount) {
-                    throw new \RuntimeException('পর্যাপ্ত ব্যালেন্স নেই।');
+                if ($senderBalance < $totalDebit) {
+                    throw new \RuntimeException(
+                        'পর্যাপ্ত ব্যালেন্স নেই। প্রয়োজন ৳' . number_format($totalDebit, 2) .
+                        ' (৳' . number_format($amount, 2) . ' + ২% ফি ৳' . number_format($fee, 2) . ')।'
+                    );
                 }
 
                 $receiverBalance = (float) ($receiverFresh->total_balance ?? 0);
 
-                $senderNewBalance = $senderBalance - $amount;
-                $receiverNewBalance = $receiverBalance + $amount;
+                $senderNewBalance = round($senderBalance - $totalDebit, 2);
+                $receiverNewBalance = round($receiverBalance + $amount, 2);
 
                 $senderFresh->total_balance = $senderNewBalance;
                 $senderFresh->save();
@@ -143,6 +147,8 @@ class BalanceTransferController extends Controller
                     'sender_id' => $senderFresh->id,
                     'receiver_id' => $receiverFresh->id,
                     'amount' => $amount,
+                    'fee' => $fee,
+                    'total_debit' => $totalDebit,
                     'sender_balance_before' => $senderBalance,
                     'sender_balance_after' => $senderNewBalance,
                     'receiver_balance_before' => $receiverBalance,
@@ -155,8 +161,11 @@ class BalanceTransferController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'সফলভাবে ' . $amount . ' টাকা পাঠানো হয়েছে।',
+                'message' => 'সফলভাবে ৳' . number_format($amount, 2) . ' পাঠানো হয়েছে। ফি: ৳' . number_format($fee, 2),
                 'new_balance' => (float) Auth::user()->fresh()->total_balance,
+                'amount' => $amount,
+                'fee' => $fee,
+                'total_debit' => $totalDebit,
                 'transfer' => $result,
             ]);
         } catch (\RuntimeException $e) {

@@ -45,6 +45,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
     Route::post('/training/apply', [TrainingController::class, 'apply'])->name('training.apply');
     Route::get('/training/classroom', [TrainingController::class, 'classroom'])->name('training.classroom');
+
+    // imparsonate route 
+    Route::post('/impersonate/leave', [ImpersonateController::class, 'leave'])->name('impersonate.leave');
 });
 
 // pathock routes 
@@ -116,7 +119,6 @@ Route::middleware(['auth', 'permission:dashboard.show'])->prefix('admin')->name(
     // Impersonation route 
     Route::get('/impersonate', [ImpersonateController::class, 'index'])->name('impersonate.index');
     Route::post('/impersonate', [ImpersonateController::class, 'login'])->name('impersonate.login');
-    Route::post('/impersonate/leave', [ImpersonateController::class, 'leave'])->name('impersonate.leave');
 
     // reporter id card
     Route::get('/idcard', [ReporterIdCardController::class, 'index'])->name('idcard.index');

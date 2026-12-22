@@ -15,6 +15,8 @@ return new class extends Migration {
             $table->foreignId('sender_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('receiver_id')->constrained('users')->cascadeOnDelete();
             $table->decimal('amount', 12, 2);
+            $table->decimal('fee', 12, 2)->default(0);
+            $table->decimal('total_debit', 12, 2)->default(0);
             $table->decimal('sender_balance_before', 12, 2)->nullable();
             $table->decimal('sender_balance_after', 12, 2)->nullable();
             $table->decimal('receiver_balance_before', 12, 2)->nullable();

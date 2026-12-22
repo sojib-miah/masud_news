@@ -54,7 +54,7 @@ const navItems = computed(() => [
 ]);
 
 const leaveImpersonation = () => {
-    router.post(route("admin.impersonate.leave"));
+    router.post(route("impersonate.leave"));
 };
 </script>
 

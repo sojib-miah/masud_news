@@ -45,7 +45,7 @@ watch(
 );
 
 const leaveImpersonation = () => {
-    router.post(route("admin.impersonate.leave"));
+    router.post(route("impersonate.leave"));
 };
 
 const cartCount = ref(0);

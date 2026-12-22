@@ -29,12 +29,30 @@ const submitting = ref(false);
 const successMsg = ref("");
 const errorMsg = ref("");
 
-// Search result computed
+// ==================== FEE (2%) ====================
+const feePercent = 2;
+
+const fee = computed(() => {
+    const amt = Number(transferForm.amount) || 0;
+    return Math.round(amt * feePercent) / 100;
+});
+
+const totalDebit = computed(() => {
+    const amt = Number(transferForm.amount) || 0;
+    return Math.round((amt + fee.value) * 100) / 100;
+});
+
+// Max amount user can send (accounting for 2% fee)
+const maxSendable = computed(() => {
+    return Math.floor((props.balance / (1 + feePercent / 100)) * 100) / 100;
+});
+
+// Can transfer: found user + amount > 0 + total debit <= balance
 const canTransfer = computed(() => {
     return (
         foundUser.value &&
         transferForm.amount > 0 &&
-        transferForm.amount <= props.balance
+        totalDebit.value <= props.balance
     );
 });
 
@@ -85,8 +103,8 @@ async function submitTransfer() {
         return;
     }
 
-    if (transferForm.amount > props.balance) {
-        errorMsg.value = "পর্যাপ্ত ব্যালেন্স নেই।";
+    if (totalDebit.value > props.balance) {
+        errorMsg.value = `পর্যাপ্ত ব্যালেন্স নেই (প্রয়োজন ৳${totalDebit.value.toFixed(2)})।`;
         return;
     }
 
@@ -100,6 +118,7 @@ async function submitTransfer() {
 
         if (data.success) {
             successMsg.value = data.message;
+
             // Reset
             phone.value = "";
             foundUser.value = null;
@@ -107,7 +126,7 @@ async function submitTransfer() {
             transferForm.note = "";
             transferForm.receiver_id = null;
 
-            // Reload page to refresh balance + recent list
+            // Reload to refresh balance + recent list
             setTimeout(() => {
                 window.location.reload();
             }, 1200);
@@ -137,7 +156,7 @@ async function submitTransfer() {
                     ব্যালেন্স ট্রান্সফার
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    অন্য পাঠকের নম্বরে ব্যালেন্স পাঠান।
+                    অন্য পাঠকের নম্বরে ব্যালেন্স পাঠান (২% ফি প্রযোজ্য)।
                 </p>
             </div>
 
@@ -284,19 +303,69 @@ async function submitTransfer() {
                                     v-model.number="transferForm.amount"
                                     type="number"
                                     min="1"
-                                    :max="props.balance"
+                                    :max="maxSendable"
                                     step="0.01"
                                     placeholder="0.00"
                                     class="w-full border border-slate-300 rounded-lg pl-8 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                                 />
                             </div>
                             <p class="text-xs text-slate-500 mt-1">
-                                সর্বোচ্চ: ৳
+                                সর্বোচ্চ পাঠানো যাবে: ৳
+                                {{ maxSendable.toFixed(2) }} (২% ফি সহ)
+                            </p>
+                        </div>
+
+                        <!-- Fee breakdown -->
+                        <div
+                            v-if="transferForm.amount > 0"
+                            class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5 text-sm"
+                        >
+                            <div class="flex justify-between">
+                                <span class="text-slate-600"
+                                    >পাঠানোর পরিমাণ:</span
+                                >
+                                <span class="font-semibold text-slate-800">
+                                    ৳
+                                    {{ Number(transferForm.amount).toFixed(2) }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-600"
+                                    >ফি ({{ feePercent }}%):</span
+                                >
+                                <span class="font-semibold text-amber-600">
+                                    + ৳ {{ fee.toFixed(2) }}
+                                </span>
+                            </div>
+                            <div
+                                class="flex justify-between border-t border-slate-200 pt-1.5"
+                            >
+                                <span class="font-bold text-slate-700"
+                                    >মোট কাটা হবে:</span
+                                >
+                                <span
+                                    class="font-extrabold"
+                                    :class="
+                                        totalDebit > props.balance
+                                            ? 'text-red-600'
+                                            : 'text-green-700'
+                                    "
+                                >
+                                    ৳ {{ totalDebit.toFixed(2) }}
+                                </span>
+                            </div>
+                            <p
+                                v-if="totalDebit > props.balance"
+                                class="text-xs text-red-600 pt-1"
+                            >
+                                <i
+                                    class="fa-solid fa-circle-exclamation mr-1"
+                                ></i>
+                                পর্যাপ্ত ব্যালেন্স নেই — আরও ৳
                                 {{
-                                    Number(props.balance).toLocaleString(
-                                        "en-BD",
-                                    )
+                                    (totalDebit - props.balance).toFixed(2)
                                 }}
+                                প্রয়োজন।
                             </p>
                         </div>
 
@@ -332,8 +401,8 @@ async function submitTransfer() {
                             class="text-xs text-red-500 text-center"
                         >
                             {{
-                                transferForm.amount > props.balance
-                                    ? "পর্যাপ্ত ব্যালেন্স নেই।"
+                                totalDebit > props.balance
+                                    ? `পর্যাপ্ত ব্যালেন্স নেই (প্রয়োজন ৳${totalDebit.toFixed(2)})।`
                                     : "সঠিক পরিমাণ দিন।"
                             }}
                         </p>
@@ -419,6 +488,15 @@ async function submitTransfer() {
                                         : "+"
                                 }}৳
                                 {{ Number(t.amount).toLocaleString("en-BD") }}
+                            </p>
+                            <p
+                                v-if="
+                                    t.sender_id === page.props.auth.user.id &&
+                                    Number(t.fee) > 0
+                                "
+                                class="text-[10px] text-slate-400"
+                            >
+                                ফি: ৳{{ Number(t.fee).toFixed(2) }}
                             </p>
                         </div>
                     </div>
